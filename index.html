@@ -175,8 +175,15 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 .flin.play .fln:not(.lit){opacity:.22}.flin.play g.e:not(.lit){opacity:.12}.flin.play .fll:not(.lit){opacity:.15}
 .flin.play .fln.lit .fli{border-color:#3cc3c6;box-shadow:0 0 14px #3cc3c6aa}
 .fln,.fll,g.e{transition:opacity .3s}
+.flw.flfull{position:fixed;inset:0;z-index:1000;border:0;border-radius:0;display:flex;flex-direction:column}
+.flw.flfull .flmain{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+.flw.flfull .flcv,.flw.flfull.view .flcv{height:auto;max-height:none;display:flex}
+.flw.flfull .flsz{margin:auto;flex:none}
+.flw.flfull .flpal{max-height:none}
+.flw.flfull .fltypes{flex:0 1 auto}
+.flbar button:disabled{opacity:.35}
 .flh{padding:8px 10px;margin:0;color:#a99fbd;border-top:1px solid #2c2440}
-@media(max-width:600px){.flmain{grid-template-columns:minmax(0,1fr)}.flpal{flex-direction:row;max-height:none;overflow-x:auto;border-right:0;border-bottom:1px solid #2c2440}.flpal input{width:150px;flex:none}.flcv{height:360px}}
+@media(max-width:600px){.flw.flfull .flmain{grid-template-rows:auto minmax(0,1fr)}.flmain{grid-template-columns:minmax(0,1fr)}.flpal{flex-direction:row;max-height:none;overflow-x:auto;border-right:0;border-bottom:1px solid #2c2440}.flpal input{width:150px;flex:none}.flcv{height:360px}}
 @media(prefers-reduced-motion:reduce){.fln,.fll,g.e{transition:none}}
 .acct{float:right;display:flex;gap:10px;align-items:center;margin-left:16px;color:#dccdf2;font-size:14px;font-weight:700}
 .acct button{background:#fff;color:var(--vi);min-height:40px}
@@ -813,26 +820,44 @@ const hasFlow=c=>!!(c&&c.flow&&Array.isArray(c.flow.nodes)&&c.flow.nodes.length)
 function flowSteps(f){const nm=k=>(f.nodes.find(n=>n.k===k)||{}).n||'?';return f.edges.map(e=>`【${ftOf(e.t)[1]}】${nm(e.a)} → ${nm(e.b)}${e.m?'（'+e.m+'）':''}`)}
 function edgePath(a,b){const x1=a.x+NW,y1=a.y+NH/2,x2=b.x,y2=b.y+NH/2,d=Math.max(40,Math.abs(x2-x1)/2);return {d:`M${x1},${y1} C${x1+d},${y1} ${x2-d},${y2} ${x2},${y2}`,mx:(x1+x2)/2,my:(y1+y2)/2,x2,y2}}
 const flowRO=new ResizeObserver(es=>{for(const e of es){const fl=e.target._fl;if(fl&&!fl.playing()&&Math.abs((e.contentRect.width||0)-(fl.lastW||0))>8)fl.draw()}});
+document.addEventListener('fullscreenchange',()=>{
+  const open=[...document.querySelectorAll('.flw.flfull')];
+  for(const r of open){const a=r.querySelector('.flcv')._fl;if(document.fullscreenElement!==r)a.exitFull();else a.draw()}
+  if(!document.querySelector('.flw.flfull'))document.body.style.overflow='';
+});
 function Flow(root,opt){
   const edit=!!opt.edit;let f={nodes:[],edges:[]},sel=null,type='ns',seq=0,playT=null,playing=false,drag=null;
   root.classList.add('flw');if(!edit)root.classList.add('view');
-  root.innerHTML=(edit?`<div class="flbar"><div class="fltypes" aria-label="矢印の種類">${FT.map(t=>`<button type="button" class="flt" data-ft="${t[0]}" style="--c:${t[2]}">${t[1]}</button>`).join('')}</div><input class="flm" placeholder="選んだ矢印のメモ（例：効果で）" maxlength="60" aria-label="矢印のメモ" hidden><span class="flsp"></span><button type="button" class="ghost" data-fa="play">▶ 再生</button><button type="button" class="ghost" data-fa="tidy">整列</button><button type="button" class="ghost" data-fa="del">選んだものを削除</button><button type="button" class="ghost" data-fa="steps">図から手順を作る</button></div>`:`<div class="flbar"><button type="button" class="ghost" data-fa="play">▶ 再生</button><span class="hint" style="color:#a99fbd">展開図</span></div>`)
+  root.innerHTML=(edit?`<div class="flbar"><div class="fltypes" aria-label="矢印の種類">${FT.map(t=>`<button type="button" class="flt" data-ft="${t[0]}" style="--c:${t[2]}">${t[1]}</button>`).join('')}</div><input class="flm" placeholder="選んだ矢印のメモ（例：効果で）" maxlength="60" aria-label="矢印のメモ" hidden><span class="flsp"></span><button type="button" class="ghost" data-fa="zout" aria-label="縮小">－</button><button type="button" class="ghost" data-fa="zin" aria-label="拡大">＋</button><button type="button" class="ghost" data-fa="full">⛶ 全画面</button><button type="button" class="ghost" data-fa="play">▶ 再生</button><button type="button" class="ghost" data-fa="tidy">整列</button><button type="button" class="ghost" data-fa="del">選んだものを削除</button><button type="button" class="ghost" data-fa="steps">図から手順を作る</button></div>`:`<div class="flbar"><button type="button" class="ghost" data-fa="play">▶ 再生</button><span class="hint" style="color:#a99fbd">展開図</span><span class="flsp"></span><button type="button" class="ghost" data-fa="zout" aria-label="縮小">－</button><button type="button" class="ghost" data-fa="zin" aria-label="拡大">＋</button><button type="button" class="ghost" data-fa="full">⛶ 全画面</button></div>`)
     +`<div class="flmain">${edit?'<div class="flpal"></div>':''}<div class="flcv" tabindex="0" aria-label="展開図"><div class="flsz"><div class="flin"><svg></svg></div></div></div></div>${edit?'<p class="hint flh"></p>':''}`;
   const cv=root.querySelector('.flcv'),sz=root.querySelector('.flsz'),inn=root.querySelector('.flin'),svg=inn.querySelector('svg'),pal=root.querySelector('.flpal'),playB=root.querySelector('[data-fa=play]');
   const node=k=>f.nodes.find(n=>n.k===k);
   const newK=()=>{let k;do k='n'+(++seq);while(node(k));return k};
   const changed=()=>{opt.onChange&&opt.onChange()};
-  let sc=1;
+  let sc=1,zoom=1,full=false;
+  const ZS=[.5,.65,.8,1,1.25,1.5,1.8,2.2];
+  function setFull(on){
+    full=on;root.classList.toggle('flfull',on);document.body.style.overflow=on?'hidden':'';
+    const fb=root.querySelector('[data-fa=full]');fb.textContent=on?'✕ 全画面をやめる':'⛶ 全画面';
+    if(on){if(root.requestFullscreen&&!document.fullscreenElement)root.requestFullscreen().catch(()=>{})}
+    else if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});
+    zoom=1;requestAnimationFrame(()=>draw());
+  }
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&full){e.preventDefault();setFull(false)}});
   const api={lastW:0,playing:()=>playing,draw,get:()=>cleanFlow(f),
     set(v){f=cleanFlow(v)||{nodes:[],edges:[]};seq=f.nodes.length;sel=null;draw()},
-    setDeck(){paintPal();draw()}};
+    setDeck(){paintPal();draw()},exitFull:()=>{if(full)setFull(false)}};
   cv._fl=api;flowRO.observe(cv);
   function draw(){
     stop();
     let w=0,h=0;for(const n of f.nodes){w=Math.max(w,n.x+NW);h=Math.max(h,n.y+NH)}
     const W=Math.max(w+40,edit?900:0),H=Math.max(h+40,edit?400:0);
     api.lastW=cv.clientWidth;
-    sc=edit?1:Math.max(.45,Math.min(1,((cv.clientWidth||320)-4)/W));
+    // edit: plain zoom; view: fit the box (in full screen, fit width and height and allow enlarging), then zoom
+    const cw=(cv.clientWidth||320)-4,ch=(cv.clientHeight||300)-4;
+    const base=edit?1:full?Math.max(.8,Math.min(2.2,cw/W,ch/H)):Math.max(.45,Math.min(1,cw/W));
+    sc=Math.max(.3,Math.min(3,base*zoom));
+    const zo=root.querySelector('[data-fa=zout]'),zi=root.querySelector('[data-fa=zin]');if(zo){zo.disabled=zoom<=ZS[0];zi.disabled=zoom>=ZS[ZS.length-1]}
     inn.style.width=W+'px';inn.style.height=H+'px';inn.style.transform=sc<1?`scale(${sc})`:'';
     sz.style.width=Math.ceil(W*sc)+'px';sz.style.height=Math.ceil(H*sc)+'px';
     svg.setAttribute('width',W);svg.setAttribute('height',H);
@@ -865,8 +890,8 @@ function Flow(root,opt){
     const k=newK();f.nodes.push({k,n:name,x,y});
     if(from)f.edges.push({a:from.k,b:k,t:type,m:''});
     sel={n:k};draw();changed();
-    if(x+NW>cv.scrollLeft+cv.clientWidth-20)cv.scrollLeft=x+NW+40-cv.clientWidth;
-    if(y+NH>cv.scrollTop+cv.clientHeight-20)cv.scrollTop=y+NH+40-cv.clientHeight;
+    if((x+NW)*sc>cv.scrollLeft+cv.clientWidth-20)cv.scrollLeft=(x+NW+40)*sc-cv.clientWidth;
+    if((y+NH)*sc>cv.scrollTop+cv.clientHeight-20)cv.scrollTop=(y+NH+40)*sc-cv.clientHeight;
   }
   function del(){
     if(!sel)return;
@@ -907,6 +932,9 @@ function Flow(root,opt){
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||!root.contains(b))return;
     if(b.dataset.fa==='play')play();
+    else if(b.dataset.fa==='full')setFull(!full);
+    else if(b.dataset.fa==='zin'||b.dataset.fa==='zout'){const i=ZS.indexOf(zoom),j=Math.max(0,Math.min(ZS.length-1,(i<0?3:i)+(b.dataset.fa==='zin'?1:-1)));
+      const cx=(cv.scrollLeft+cv.clientWidth/2)/sc,cy=(cv.scrollTop+cv.clientHeight/2)/sc;zoom=ZS[j];draw();cv.scrollLeft=cx*sc-cv.clientWidth/2;cv.scrollTop=cy*sc-cv.clientHeight/2}
     else if(b.dataset.fa==='tidy')tidy();
     else if(b.dataset.fa==='del')del();
     else if(b.dataset.fa==='steps'){const c=cleanFlow(f);if(c&&c.edges.length&&opt.onSteps)opt.onSteps(c)}
