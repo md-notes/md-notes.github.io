@@ -851,14 +851,15 @@ function Flow(root,opt){
   function draw(){
     stop();
     let w=0,h=0;for(const n of f.nodes){w=Math.max(w,n.x+NW);h=Math.max(h,n.y+NH)}
-    const W=Math.max(w+40,edit?900:0),H=Math.max(h+40,edit?400:0);
     api.lastW=cv.clientWidth;
-    // edit: plain zoom; view: fit the box (in full screen, fit width and height and allow enlarging), then zoom
+    // edit: plain zoom on a roomy canvas; view: fit the box (in full screen, fit width and height and allow enlarging), then zoom
     const cw=(cv.clientWidth||320)-4,ch=(cv.clientHeight||300)-4;
+    let W=w+40,H=h+40;
     const base=edit?1:full?Math.max(.8,Math.min(2.2,cw/W,ch/H)):Math.max(.45,Math.min(1,cw/W));
     sc=Math.max(.3,Math.min(3,base*zoom));
+    if(edit){W=Math.max(w+GX*4,2400,cw/sc);H=Math.max(h+GY*3,1400,ch/sc)}
     const zo=root.querySelector('[data-fa=zout]'),zi=root.querySelector('[data-fa=zin]');if(zo){zo.disabled=zoom<=ZS[0];zi.disabled=zoom>=ZS[ZS.length-1]}
-    inn.style.width=W+'px';inn.style.height=H+'px';inn.style.transform=sc<1?`scale(${sc})`:'';
+    inn.style.width=W+'px';inn.style.height=H+'px';inn.style.transform=sc!==1?`scale(${sc})`:'';
     sz.style.width=Math.ceil(W*sc)+'px';sz.style.height=Math.ceil(H*sc)+'px';
     svg.setAttribute('width',W);svg.setAttribute('height',H);
     let s='',lab='';
@@ -953,19 +954,31 @@ function Flow(root,opt){
     if(playing)stop();
     const h=e.target.closest('.flh2'),nd=e.target.closest('.fln'),lb=e.target.closest('.fll,g.e');
     if(h){e.preventDefault();drag={mode:'link',a:node(h.parentElement.dataset.k)};inn.setPointerCapture(e.pointerId);return}
-    if(nd){e.preventDefault();const n=node(nd.dataset.k);sel={n:n.k};drag={mode:'move',n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moved:false};inn.setPointerCapture(e.pointerId);
+    if(nd){e.preventDefault();const n=node(nd.dataset.k),p=pt(e);sel={n:n.k};drag={mode:'move',n,sx:e.clientX,sy:e.clientY,dx:p.x-n.x,dy:p.y-n.y,moved:false};inn.setPointerCapture(e.pointerId);
       for(const el of inn.querySelectorAll('.fln'))el.classList.toggle('sel',el===nd);cv.focus({preventScroll:true});return}
     if(lb){sel={e:+lb.dataset.ei};draw();cv.focus({preventScroll:true});return}
     if(sel){sel=null;draw()}
   });
+  // while dragging near the edge of the box, keep scrolling so cards can go anywhere on the big canvas
+  let edgeT=null,lastEv=null;
+  const edgeScroll=()=>{
+    edgeT=null;if(!drag||!lastEv)return;const r=cv.getBoundingClientRect(),m=48,sp=18;
+    const vx=lastEv.clientX<r.left+m?-sp:lastEv.clientX>r.right-m?sp:0,vy=lastEv.clientY<r.top+m?-sp:lastEv.clientY>r.bottom-m?sp:0;
+    if(!vx&&!vy)return;const l0=cv.scrollLeft,t0=cv.scrollTop;cv.scrollLeft+=vx;cv.scrollTop+=vy;
+    if(cv.scrollLeft!==l0||cv.scrollTop!==t0||drag.mode==='move'){dragTo(lastEv)}
+    edgeT=setTimeout(edgeScroll,30);
+  };
+  function dragTo(e){
+    if(drag.mode==='move'){if(!drag.moved&&Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)<4)return;drag.moved=true;const p=pt(e);
+      drag.n.x=Math.max(0,Math.min(6000,Math.round((p.x-drag.dx)/10)*10));drag.n.y=Math.max(0,Math.min(4000,Math.round((p.y-drag.dy)/10)*10));draw();return}
+    const p=pt(e),a=drag.a;let t=svg.querySelector('.tmp');if(!t){svg.insertAdjacentHTML('beforeend','<path class="tmp ln" stroke="#3cc3c6" stroke-dasharray="6 5"/>');t=svg.querySelector('.tmp')}
+    const x1=a.x+NW,y1=a.y+NH/2,d=Math.max(40,Math.abs(p.x-x1)/2);t.setAttribute('d',`M${x1},${y1} C${x1+d},${y1} ${p.x-d},${p.y} ${p.x},${p.y}`);
+  }
   inn.addEventListener('pointermove',e=>{
-    if(!drag)return;
-    if(drag.mode==='move'){const dx=(e.clientX-drag.sx)/sc,dy=(e.clientY-drag.sy)/sc;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<4)return;drag.moved=true;
-      drag.n.x=Math.max(0,Math.round((drag.ox+dx)/10)*10);drag.n.y=Math.max(0,Math.round((drag.oy+dy)/10)*10);draw()}
-    else{const p=pt(e),a=drag.a;let t=svg.querySelector('.tmp');if(!t){svg.insertAdjacentHTML('beforeend','<path class="tmp ln" stroke="#3cc3c6" stroke-dasharray="6 5"/>');t=svg.querySelector('.tmp')}
-      const x1=a.x+NW,y1=a.y+NH/2,d=Math.max(40,Math.abs(p.x-x1)/2);t.setAttribute('d',`M${x1},${y1} C${x1+d},${y1} ${p.x-d},${p.y} ${p.x},${p.y}`)}
+    if(!drag)return;lastEv=e;dragTo(e);if(!edgeT)edgeT=setTimeout(edgeScroll,30);
   });
   const end=e=>{
+    clearTimeout(edgeT);edgeT=null;lastEv=null;
     if(!drag)return;const g=drag;drag=null;
     if(g.mode==='move'){if(g.moved)changed();draw();return}
     const t=svg.querySelector('.tmp');if(t)t.remove();
@@ -973,7 +986,7 @@ function Flow(root,opt){
     if(nd&&inn.contains(nd)&&nd.dataset.k!==g.a.k&&!f.edges.some(x=>x.a===g.a.k&&x.b===nd.dataset.k)){f.edges.push({a:g.a.k,b:nd.dataset.k,t:type,m:''});sel={e:f.edges.length-1};changed()}
     draw();
   };
-  inn.addEventListener('pointerup',end);inn.addEventListener('pointercancel',()=>{drag=null;draw()});
+  inn.addEventListener('pointerup',end);inn.addEventListener('pointercancel',()=>{clearTimeout(edgeT);edgeT=null;drag=null;draw()});
   paintPal();draw();
   return api;
 }
