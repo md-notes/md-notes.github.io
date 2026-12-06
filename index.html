@@ -139,6 +139,45 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 @media(max-width:700px){.nrgrid{grid-template-columns:1fr}}
 @media(max-width:900px){.dgrid{grid-template-columns:1fr}.prob{position:static}}
 @media(max-width:600px){.crow{grid-template-columns:minmax(0,1fr) auto auto}.crow select{grid-column:1/2;grid-row:2}}
+#comboForm{max-width:1100px}
+.flw{border:1px solid #2c2440;border-radius:12px;overflow:hidden;background:#14101f;color:#eee9f7}
+.flbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1px solid #2c2440;background:#1b1529}
+.flbar button{min-height:36px;padding:0 12px;font-size:13px}
+.flbar button.ghost{color:#d9c8f5;border-color:#3a2f55}
+.fltypes{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%}
+.flt{min-height:30px!important;padding:0 10px!important;font-size:12px!important;border-radius:999px;background:transparent;color:#ddd;border:1.5px solid var(--c)}
+.flt.on{background:var(--c);color:#111}
+.flm{min-height:36px;padding:4px 10px;width:auto;flex:1 1 180px;background:#221a33;color:#eee;border-color:#3a2f55}
+.flsp{flex:1}
+.flmain{display:grid;grid-template-columns:132px minmax(0,1fr)}
+.flw.view .flmain{grid-template-columns:minmax(0,1fr)}
+.flpal{max-height:440px;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #2c2440}
+.flpal button{background:#221a33;color:#eee;min-height:38px;padding:2px 6px 2px 2px;font-size:11px;display:flex;gap:5px;align-items:center;text-align:left;border-radius:6px;font-weight:600;line-height:1.25;flex:none}
+.flpal img{width:24px;height:35px;object-fit:cover;border-radius:2px;flex:none}
+.flpal .nt{padding-left:8px}
+.flpal input{min-height:34px;padding:4px 8px;font-size:13px;background:#221a33;color:#eee;border-color:#3a2f55}
+.flcv{overflow:auto;height:440px;position:relative;background-image:radial-gradient(#2c2440 1px,transparent 1px);background-size:20px 20px;outline:none}
+.flw.view .flcv{height:auto;max-height:360px}
+.flin{position:relative;transform-origin:0 0}
+.flin svg{position:absolute;left:0;top:0;overflow:visible}
+.flin path{fill:none}.flin .ln,.flin .hd{stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.flin .hit{stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.fln{position:absolute;width:78px;height:114px;touch-action:none;user-select:none}
+.flw:not(.view) .fln{cursor:grab}
+.fli{width:100%;height:100%;border-radius:6px;border:2px solid #3a2f55;background:#221a33;overflow:hidden;box-shadow:0 4px 12px #0008;position:relative}
+.fli img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.fli span{position:absolute;left:0;right:0;bottom:0;background:#000c;font-size:10px;line-height:1.25;padding:2px 3px;color:#fff;max-height:3.9em;overflow:hidden}
+.fln.sel .fli{border-color:#3cc3c6;box-shadow:0 0 0 3px #3cc3c666}
+.flh2{position:absolute;right:-11px;top:46px;width:20px;height:20px;border-radius:50%;background:#3cc3c6;border:3px solid #14101f;cursor:crosshair;touch-action:none}
+.fll{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:#14101f;border:1.5px solid var(--c);color:var(--c);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.flw:not(.view) .fll{cursor:pointer}
+.fll.sel{background:var(--c);color:#111}
+.flin.play .fln:not(.lit){opacity:.22}.flin.play g.e:not(.lit){opacity:.12}.flin.play .fll:not(.lit){opacity:.15}
+.flin.play .fln.lit .fli{border-color:#3cc3c6;box-shadow:0 0 14px #3cc3c6aa}
+.fln,.fll,g.e{transition:opacity .3s}
+.flh{padding:8px 10px;margin:0;color:#a99fbd;border-top:1px solid #2c2440}
+@media(max-width:600px){.flmain{grid-template-columns:minmax(0,1fr)}.flpal{flex-direction:row;max-height:none;overflow-x:auto;border-right:0;border-bottom:1px solid #2c2440}.flpal input{width:150px;flex:none}.flcv{height:360px}}
+@media(prefers-reduced-motion:reduce){.fln,.fll,g.e{transition:none}}
 .acct{float:right;display:flex;gap:10px;align-items:center;margin-left:16px;color:#dccdf2;font-size:14px;font-weight:700}
 .acct button{background:#fff;color:var(--vi);min-height:40px}
 .acct button.ghost{background:transparent;color:#fff;border-color:#8d6bbd}
@@ -266,7 +305,8 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
       <label id="cfDeckName" hidden>デッキ名（デッキタブに未登録のとき）<input name="deck" list="decks" maxlength="60"></label>
       <div id="cfPal" hidden><p class="hint" style="margin:0 0 6px">デッキのカード：押すと、いま選んでいる欄（初動カード・手順・最終盤面）に名前が入ります。初動カード欄では押すたびに入れる／外すを切り替えます。</p><div class="pal" id="cfCards"></div></div>
       <label>初動カード（読点「、」かカンマで区切る）<input name="starter" maxlength="200"></label>
-      <label>手順（1行に1手順）<textarea name="steps" required maxlength="4000" placeholder="カードAを通常召喚→効果でカードBをサーチ&#10;カードBを特殊召喚&#10;…"></textarea></label>
+      <div><p class="vlabel" style="font-size:15px;color:var(--ink)">展開図（カードを矢印でつなぐ）</p><div id="cfFlow"></div></div>
+      <label>手順（1行に1手順。展開図があれば空でも保存できます）<textarea name="steps" maxlength="4000" placeholder="カードAを通常召喚→効果でカードBをサーチ&#10;カードBを特殊召喚&#10;…"></textarea></label>
       <div class="two">
         <label>最終盤面<input name="endboard" maxlength="300"></label>
         <label>妨害の数<input name="interrupts" type="number" min="0" max="20" inputmode="numeric"></label>
@@ -428,12 +468,17 @@ function renderCombos(){
     const st0=starters(c),cd=comboDeck(c);
     return `<article class="combo"><div class="chips"><span class="chip">${esc(deckName(c))}${cd?'':'（デッキ未登録）'}</span>${st0.map(s=>{const im=cardImg(cd,s);return `<span class="chip s">${im?`<img src="${im}" alt="">`:''}初動：${esc(s)}</span>`}).join('')}</div>
     <h3>${esc(c.title)}</h3>
-    <ol class="chain">${(Array.isArray(c.steps)?c.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    ${stepsBlock(c)}
     ${c.endboard||c.interrupts!=null&&c.interrupts!==''?`<div class="end">最終盤面：${esc(c.endboard)}${c.interrupts!=null&&c.interrupts!==''?`　<b>妨害 ${esc(c.interrupts)}</b>`:''}</div>`:''}
     ${c.memo?`<div class="hint">⚠ ${esc(c.memo)}</div>`:''}
     ${(()=>{const p5=starterChance(c,5),p6=starterChance(c,6);return p5==null?'':`<div class="hint">初動を引く確率：先攻 <b style="color:var(--ink)">${fmtP(p5)}</b>・後攻 <b style="color:var(--ink)">${fmtP(p6)}</b>（紐付けたデッキから計算）</div>`})()}
     <div class="meta"><span>このルートの勝率：<b style="color:var(--ink)">${t.p==null?'記録なし':t.p+'%'}</b>${t.n?`（${t.n}戦）`:''}　<span class="who" data-u="${esc(c.by)}"></span></span>
     ${canWrite&&mine(c)?`<span class="acts"><button type="button" class="ghost" data-edit="${esc(c.id)}">編集</button>${delBtn('c',c.id)}</span>`:''}</div></article>`}).join('');
+  mountFlows($('#comboList'));
+}
+function stepsBlock(c){
+  const ol=`<ol class="chain">${(Array.isArray(c.steps)?c.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
+  return hasFlow(c)?`<div data-flow="${esc(c.id)}"></div><details class="panel2"><summary class="hint" style="min-height:0;padding:4px 0">手順を文字で見る</summary>${ol}</details>`:ol;
 }
 
 function renderRecord(){
@@ -535,9 +580,10 @@ function renderDeck(){
   const addB=canWrite&&cur?`<button type="button" data-addc="${esc(cur.id)}">＋ このデッキの展開ルートを追加</button>`:'';
   $('#dCombos').innerHTML=!cur?'<div class="empty">デッキを保存すると、展開ルートを紐付けられます。</div>':rel.length?`<div class="clist">${rel.map(c=>{const t=tally(matches.filter(m=>m.combo===c.id));return `<details class="combo" style="padding:12px 16px"><summary><b>${esc(c.title)}</b>　<span class="hint">${(c.steps||[]).length}手順・初動を引く確率（${h}枚）：${fmtP(starterChance(c,h))}${t.n?`・勝率 ${t.p==null?'–':t.p+'%'}（${t.n}戦）`:''}</span></summary>
     <div class="chips" style="margin-top:8px">${starters(c).map(s=>{const im=cardImg(cur,s);return `<span class="chip s">${im?`<img src="${im}" alt="">`:''}初動：${esc(s)}</span>`}).join('')}</div>
-    <ol class="chain">${(Array.isArray(c.steps)?c.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    ${stepsBlock(c)}
     ${c.endboard?`<div class="end">最終盤面：${esc(c.endboard)}</div>`:''}
     ${canWrite?`<div class="acts"><button type="button" class="ghost" data-edit="${esc(c.id)}">編集</button></div>`:''}</details>`}).join('')}<div class="acts">${addB}<button type="button" class="ghost" data-goc>展開ルートタブで見る</button></div></div>`:`<div class="empty">このデッキの展開ルートはまだありません。${addB?'<br><br>'+addB:''}</div>`;
+  mountFlows($('#dCombos'));
 }
 function deckText(){return PARTS.map(([k,l])=>{const a=draft[k].filter(c=>c.n.trim());return a.length?`#${l}\n`+a.map(c=>`${c.c} ${c.n.trim()}`).join('\n'):''}).filter(Boolean).join('\n\n')}
 function importText(t){
@@ -746,13 +792,172 @@ document.addEventListener('click',async ev=>{
   if(b.dataset.delok&&db){b.disabled=true;const k=b.dataset.delok;try{await myCol.doc(b.dataset.id).delete();if(k==='d'){st.dk='';dirty=false}}catch(e){fail(e)}st.del=null;render();return}
   if(b.hasAttribute('data-goc')){st.cdeck=draft.name.trim();location.hash='combos';renderCombos();return}
   if(b.dataset.edit){const c=combos.find(x=>x.id===b.dataset.edit);if(!c)return;st.edit=c.id;const f=$('#comboForm');
-    const cd=comboDeck(c);cfSetDeck(cd?cd.id:'__name',c.deck||'');f.title.value=c.title||'';f.starter.value=c.starter||'';f.steps.value=(c.steps||[]).join('\n');f.endboard.value=c.endboard||'';f.interrupts.value=c.interrupts??'';f.memo.value=c.memo||'';
+    const cd=comboDeck(c);cfSetDeck(cd?cd.id:'__name',c.deck||'');f.title.value=c.title||'';f.starter.value=c.starter||'';f.steps.value=(c.steps||[]).join('\n');f.endboard.value=c.endboard||'';f.interrupts.value=c.interrupts??'';f.memo.value=c.memo||'';cfFl.set(c.flow);
     if(location.hash!=='#combos')location.hash='combos';
     $('#cfTitle').textContent='展開ルートを編集';f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});f.title.focus()}
   if(b.dataset.addc){const d=decks.find(x=>x.id===b.dataset.addc);if(d)st.cdeck=d.name;location.hash='combos';renderCombos();openNewCombo(b.dataset.addc);return}
   if(b.dataset.card!=null){cfInsert(b.dataset.card);return}
 });
+// ---------- combo flow chart: cards joined by typed arrows, with step-by-step playback ----------
+const FT=[['ns','通常召喚','#60a5fa'],['ss','特殊召喚','#fbbf24'],['sr','サーチ','#34d399'],['ef','効果発動','#f472b6'],['gy','墓地へ送る','#a78bfa'],['bn','除外','#94a3b8'],['fu','融合召喚','#c084fc'],['sy','シンクロ召喚','#e2e8f0'],['xy','エクシーズ召喚','#fb923c'],['lk','リンク召喚','#38bdf8'],['st','セット','#f87171'],['ot','その他','#fde68a']];
+const ftOf=k=>FT.find(t=>t[0]===k)||FT[FT.length-1];
+const NW=78,NH=114,GX=150,GY=150;
+function cleanFlow(f){
+  if(!f||!Array.isArray(f.nodes))return null;
+  const nodes=f.nodes.slice(0,80).map(n=>({k:String(n&&n.k||'').slice(0,12),n:String(n&&n.n||'').slice(0,80),x:Math.max(0,Math.min(6000,Math.round(+(n&&n.x)||0))),y:Math.max(0,Math.min(4000,Math.round(+(n&&n.y)||0)))})).filter(n=>n.k);
+  const ks=new Set(nodes.map(n=>n.k));
+  const edges=(Array.isArray(f.edges)?f.edges:[]).slice(0,150).map(e=>({a:String(e&&e.a||''),b:String(e&&e.b||''),t:ftOf(e&&e.t)[0],m:String(e&&e.m||'').slice(0,60)})).filter(e=>ks.has(e.a)&&ks.has(e.b)&&e.a!==e.b);
+  return nodes.length?{nodes,edges}:null;
+}
+const hasFlow=c=>!!(c&&c.flow&&Array.isArray(c.flow.nodes)&&c.flow.nodes.length);
+function flowSteps(f){const nm=k=>(f.nodes.find(n=>n.k===k)||{}).n||'?';return f.edges.map(e=>`【${ftOf(e.t)[1]}】${nm(e.a)} → ${nm(e.b)}${e.m?'（'+e.m+'）':''}`)}
+function edgePath(a,b){const x1=a.x+NW,y1=a.y+NH/2,x2=b.x,y2=b.y+NH/2,d=Math.max(40,Math.abs(x2-x1)/2);return {d:`M${x1},${y1} C${x1+d},${y1} ${x2-d},${y2} ${x2},${y2}`,mx:(x1+x2)/2,my:(y1+y2)/2,x2,y2}}
+const flowRO=new ResizeObserver(es=>{for(const e of es){const fl=e.target._fl;if(fl&&!fl.playing()&&Math.abs((e.contentRect.width||0)-(fl.lastW||0))>8)fl.draw()}});
+function Flow(root,opt){
+  const edit=!!opt.edit;let f={nodes:[],edges:[]},sel=null,type='ns',seq=0,playT=null,playing=false,drag=null;
+  root.classList.add('flw');if(!edit)root.classList.add('view');
+  root.innerHTML=(edit?`<div class="flbar"><div class="fltypes" aria-label="矢印の種類">${FT.map(t=>`<button type="button" class="flt" data-ft="${t[0]}" style="--c:${t[2]}">${t[1]}</button>`).join('')}</div><input class="flm" placeholder="選んだ矢印のメモ（例：効果で）" maxlength="60" aria-label="矢印のメモ" hidden><span class="flsp"></span><button type="button" class="ghost" data-fa="play">▶ 再生</button><button type="button" class="ghost" data-fa="tidy">整列</button><button type="button" class="ghost" data-fa="del">選んだものを削除</button><button type="button" class="ghost" data-fa="steps">図から手順を作る</button></div>`:`<div class="flbar"><button type="button" class="ghost" data-fa="play">▶ 再生</button><span class="hint" style="color:#a99fbd">展開図</span></div>`)
+    +`<div class="flmain">${edit?'<div class="flpal"></div>':''}<div class="flcv" tabindex="0" aria-label="展開図"><div class="flsz"><div class="flin"><svg></svg></div></div></div></div>${edit?'<p class="hint flh"></p>':''}`;
+  const cv=root.querySelector('.flcv'),sz=root.querySelector('.flsz'),inn=root.querySelector('.flin'),svg=inn.querySelector('svg'),pal=root.querySelector('.flpal'),playB=root.querySelector('[data-fa=play]');
+  const node=k=>f.nodes.find(n=>n.k===k);
+  const newK=()=>{let k;do k='n'+(++seq);while(node(k));return k};
+  const changed=()=>{opt.onChange&&opt.onChange()};
+  let sc=1;
+  const api={lastW:0,playing:()=>playing,draw,get:()=>cleanFlow(f),
+    set(v){f=cleanFlow(v)||{nodes:[],edges:[]};seq=f.nodes.length;sel=null;draw()},
+    setDeck(){paintPal();draw()}};
+  cv._fl=api;flowRO.observe(cv);
+  function draw(){
+    stop();
+    let w=0,h=0;for(const n of f.nodes){w=Math.max(w,n.x+NW);h=Math.max(h,n.y+NH)}
+    const W=Math.max(w+40,edit?900:0),H=Math.max(h+40,edit?400:0);
+    api.lastW=cv.clientWidth;
+    sc=edit?1:Math.max(.45,Math.min(1,((cv.clientWidth||320)-4)/W));
+    inn.style.width=W+'px';inn.style.height=H+'px';inn.style.transform=sc<1?`scale(${sc})`:'';
+    sz.style.width=Math.ceil(W*sc)+'px';sz.style.height=Math.ceil(H*sc)+'px';
+    svg.setAttribute('width',W);svg.setAttribute('height',H);
+    let s='',lab='';
+    f.edges.forEach((e,i)=>{const a=node(e.a),b=node(e.b),t=ftOf(e.t),p=edgePath(a,b),on=!!sel&&sel.e===i;
+      s+=`<g class="e" data-ei="${i}"><path class="hit" d="${p.d}"/><path class="ln" d="${p.d}" stroke="${t[2]}"${on?' style="stroke-width:4.5"':''}/><path class="hd" d="M${p.x2-10},${p.y2-6} L${p.x2-1},${p.y2} L${p.x2-10},${p.y2+6}" stroke="${t[2]}"/></g>`;
+      lab+=`<div class="fll${on?' sel':''}" data-ei="${i}" style="left:${p.mx}px;top:${p.my}px;--c:${t[2]}">${i+1} ${esc(t[1])}${e.m?'：'+esc(e.m):''}</div>`});
+    svg.innerHTML=s;
+    for(const el of inn.querySelectorAll('.fln,.fll'))el.remove();
+    const d=opt.deck&&opt.deck();
+    inn.insertAdjacentHTML('beforeend',lab+f.nodes.map(n=>{const im=cardImg(d,n.n);return `<div class="fln${sel&&sel.n===n.k?' sel':''}" data-k="${esc(n.k)}" style="left:${n.x}px;top:${n.y}px" title="${esc(n.n)}"><div class="fli">${im?`<img src="${im}" alt="">`:''}<span>${esc(n.n)}</span></div>${edit?'<i class="flh2" title="ドラッグして別のカードにつなぐ"></i>':''}</div>`}).join(''));
+    if(edit){
+      const cur=sel&&sel.e!=null?f.edges[sel.e].t:type;
+      for(const b of root.querySelectorAll('.flt'))b.classList.toggle('on',b.dataset.ft===cur);
+      const m=root.querySelector('.flm');m.hidden=!(sel&&sel.e!=null);if(!m.hidden&&document.activeElement!==m)m.value=f.edges[sel.e].m||'';
+      root.querySelector('.flh').textContent=!f.nodes.length?'左のデッキのカードを押すと図に置かれます。続けて押すと、上で選んだ種類の矢印でつながっていきます。':sel&&sel.e!=null?'矢印を選んでいます。上の種類を押すと矢印の種類が変わります。メモも付けられます。':'カードはドラッグで動かせます。カードの右の丸を別のカードまでドラッグすると矢印でつながります。カードを選んだまま左のカードを押すと、そこから矢印でつながります。';
+    }
+    playB.textContent='▶ 再生';playB.disabled=!f.edges.length;
+  }
+  function paintPal(){
+    if(!pal)return;const d=opt.deck&&opt.deck(),seen=new Set(),cards=[];
+    if(d)for(const k of ['main','extra'])for(const x of cleanList(d[k])){const n=x.n.trim();if(n&&!seen.has(n)){seen.add(n);cards.push({n,img:x.img})}}
+    pal.innerHTML=`<input class="flfree" placeholder="カード名で追加" list="allCards" maxlength="80" aria-label="カード名で追加">`+(cards.length?cards.map(c=>`<button type="button" data-fc="${esc(c.n)}" class="${c.img?'':'nt'}">${c.img?`<img src="${c.img}" alt="">`:''}${esc(c.n)}</button>`).join(''):'<p class="hint" style="color:#a99fbd;padding:4px">デッキを選ぶと、ここにカードが並びます。</p>');
+  }
+  function addCard(name){
+    name=String(name||'').trim().slice(0,80);if(!name)return;
+    const from=sel&&sel.n?node(sel.n):null;let x,y;
+    if(from){x=from.x+GX;y=from.y}else{x=f.nodes.length?Math.max(...f.nodes.map(n=>n.x))+GX:30;y=30}
+    while(f.nodes.some(n=>Math.abs(n.x-x)<NW&&Math.abs(n.y-y)<NH))y+=GY;
+    const k=newK();f.nodes.push({k,n:name,x,y});
+    if(from)f.edges.push({a:from.k,b:k,t:type,m:''});
+    sel={n:k};draw();changed();
+    if(x+NW>cv.scrollLeft+cv.clientWidth-20)cv.scrollLeft=x+NW+40-cv.clientWidth;
+    if(y+NH>cv.scrollTop+cv.clientHeight-20)cv.scrollTop=y+NH+40-cv.clientHeight;
+  }
+  function del(){
+    if(!sel)return;
+    if(sel.n){f.edges=f.edges.filter(e=>e.a!==sel.n&&e.b!==sel.n);f.nodes=f.nodes.filter(n=>n.k!==sel.n)}
+    else if(sel.e!=null)f.edges.splice(sel.e,1);
+    sel=null;draw();changed();
+  }
+  function tidy(){
+    const lay={};for(const n of f.nodes)lay[n.k]=0;
+    for(let it=0;it<f.nodes.length;it++){let ch=false;for(const e of f.edges){const v=lay[e.a]+1;if(lay[e.b]<v&&v<f.nodes.length){lay[e.b]=v;ch=true}}if(!ch)break}
+    const rows={};for(const n of f.nodes){const L=lay[n.k];rows[L]=rows[L]||0;n.x=30+L*GX;n.y=30+rows[L]*GY;rows[L]++}
+    draw();changed();
+  }
+  function stop(){
+    clearTimeout(playT);playT=null;playing=false;inn.classList.remove('play');
+    for(const el of inn.querySelectorAll('.lit'))el.classList.remove('lit');
+    for(const ln of svg.querySelectorAll('.ln')){ln.style.transition='';ln.style.strokeDasharray='';ln.style.strokeDashoffset=''}
+    if(playB)playB.textContent='▶ 再生';
+  }
+  function follow(n){const x=n.x*sc,y=n.y*sc;if(x<cv.scrollLeft||x+NW*sc>cv.scrollLeft+cv.clientWidth)cv.scrollTo({left:Math.max(0,x-cv.clientWidth/3),behavior:'smooth'});if(y<cv.scrollTop||y+NH*sc>cv.scrollTop+cv.clientHeight)cv.scrollTo({top:Math.max(0,y-cv.clientHeight/3),behavior:'smooth'})}
+  function play(){
+    if(playing){stop();return}
+    if(!f.edges.length)return;
+    sel=null;draw();playing=true;inn.classList.add('play');playB.textContent='■ 止める';
+    const lit=new Set();let i=0;
+    const light=k=>{lit.add(k);const el=inn.querySelector(`.fln[data-k="${CSS.escape(k)}"]`);if(el)el.classList.add('lit')};
+    const step=()=>{
+      if(i>=f.edges.length){playT=setTimeout(stop,1800);return}
+      const e=f.edges[i];light(e.a);follow(node(e.a));
+      const g=svg.querySelector(`g.e[data-ei="${i}"]`),ln=g.querySelector('.ln'),L=ln.getTotalLength();
+      g.classList.add('lit');const lb=inn.querySelector(`.fll[data-ei="${i}"]`);if(lb)lb.classList.add('lit');
+      ln.style.transition='none';ln.style.strokeDasharray=L;ln.style.strokeDashoffset=L;ln.getBoundingClientRect();
+      ln.style.transition='stroke-dashoffset .7s ease';ln.style.strokeDashoffset=0;
+      playT=setTimeout(()=>{light(e.b);follow(node(e.b));i++;playT=setTimeout(step,500)},750);
+    };
+    step();
+  }
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||!root.contains(b))return;
+    if(b.dataset.fa==='play')play();
+    else if(b.dataset.fa==='tidy')tidy();
+    else if(b.dataset.fa==='del')del();
+    else if(b.dataset.fa==='steps'){const c=cleanFlow(f);if(c&&c.edges.length&&opt.onSteps)opt.onSteps(c)}
+    else if(b.dataset.ft){if(sel&&sel.e!=null){f.edges[sel.e].t=b.dataset.ft;changed()}type=b.dataset.ft;draw()}
+    else if(b.dataset.fc!=null)addCard(b.dataset.fc);
+  });
+  if(!edit)return api;
+  pal.addEventListener('keydown',e=>{if(e.target.classList.contains('flfree')&&e.key==='Enter'){e.preventDefault();addCard(e.target.value);e.target.value=''}});
+  pal.addEventListener('change',e=>{if(e.target.classList.contains('flfree')&&e.target.value.trim()&&dict&&dict.names.includes(e.target.value.trim())){addCard(e.target.value);e.target.value=''}});
+  const m=root.querySelector('.flm');
+  m.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+  m.addEventListener('input',()=>{if(sel&&sel.e!=null){f.edges[sel.e].m=m.value.slice(0,60);const lb=inn.querySelector(`.fll[data-ei="${sel.e}"]`);const t=ftOf(f.edges[sel.e].t);if(lb)lb.textContent=`${sel.e+1} ${t[1]}${m.value?'：'+m.value:''}`;changed()}});
+  cv.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();del()}});
+  const pt=e=>{const r=inn.getBoundingClientRect();return {x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc}};
+  inn.addEventListener('pointerdown',e=>{
+    if(playing)stop();
+    const h=e.target.closest('.flh2'),nd=e.target.closest('.fln'),lb=e.target.closest('.fll,g.e');
+    if(h){e.preventDefault();drag={mode:'link',a:node(h.parentElement.dataset.k)};inn.setPointerCapture(e.pointerId);return}
+    if(nd){e.preventDefault();const n=node(nd.dataset.k);sel={n:n.k};drag={mode:'move',n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moved:false};inn.setPointerCapture(e.pointerId);
+      for(const el of inn.querySelectorAll('.fln'))el.classList.toggle('sel',el===nd);cv.focus({preventScroll:true});return}
+    if(lb){sel={e:+lb.dataset.ei};draw();cv.focus({preventScroll:true});return}
+    if(sel){sel=null;draw()}
+  });
+  inn.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    if(drag.mode==='move'){const dx=(e.clientX-drag.sx)/sc,dy=(e.clientY-drag.sy)/sc;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<4)return;drag.moved=true;
+      drag.n.x=Math.max(0,Math.round((drag.ox+dx)/10)*10);drag.n.y=Math.max(0,Math.round((drag.oy+dy)/10)*10);draw()}
+    else{const p=pt(e),a=drag.a;let t=svg.querySelector('.tmp');if(!t){svg.insertAdjacentHTML('beforeend','<path class="tmp ln" stroke="#3cc3c6" stroke-dasharray="6 5"/>');t=svg.querySelector('.tmp')}
+      const x1=a.x+NW,y1=a.y+NH/2,d=Math.max(40,Math.abs(p.x-x1)/2);t.setAttribute('d',`M${x1},${y1} C${x1+d},${y1} ${p.x-d},${p.y} ${p.x},${p.y}`)}
+  });
+  const end=e=>{
+    if(!drag)return;const g=drag;drag=null;
+    if(g.mode==='move'){if(g.moved)changed();draw();return}
+    const t=svg.querySelector('.tmp');if(t)t.remove();
+    const el=document.elementFromPoint(e.clientX,e.clientY),nd=el&&el.closest&&el.closest('.fln');
+    if(nd&&inn.contains(nd)&&nd.dataset.k!==g.a.k&&!f.edges.some(x=>x.a===g.a.k&&x.b===nd.dataset.k)){f.edges.push({a:g.a.k,b:nd.dataset.k,t:type,m:''});sel={e:f.edges.length-1};changed()}
+    draw();
+  };
+  inn.addEventListener('pointerup',end);inn.addEventListener('pointercancel',()=>{drag=null;draw()});
+  paintPal();draw();
+  return api;
+}
+function mountFlows(box){
+  for(const el of box.querySelectorAll('[data-flow]')){const c=combos.find(x=>x.id===el.dataset.flow);if(!c||!hasFlow(c))continue;
+    const v=Flow(el,{deck:()=>comboDeck(c)});v.set(c.flow);
+    const dt=el.closest('details');if(dt)dt.addEventListener('toggle',()=>{if(dt.open)v.draw()})}
+}
 // ---- combo form: deck link + card palette ----
+const cfFl=Flow($('#cfFlow'),{edit:true,deck:()=>decks.find(x=>x.id===$('#cfDeck').value),
+  onSteps:fl=>{const f=$('#comboForm');f.steps.value=flowSteps(fl).join('\n');
+    if(!f.starter.value.trim()){const inb=new Set(fl.edges.map(e=>e.b));f.starter.value=[...new Set(fl.nodes.filter(n=>!inb.has(n.k)&&fl.edges.some(e=>e.a===n.k)).map(n=>n.n))].join('、');cfPaint()}}});
 let cfField='steps';
 function cfSetDeck(id,name){
   const sel=$('#cfDeck'),f=$('#comboForm');
@@ -763,6 +968,7 @@ function cfSetDeck(id,name){
 }
 function cfDeckChanged(){
   const f=$('#comboForm'),v=$('#cfDeck').value,d=decks.find(x=>x.id===v);
+  cfFl.setDeck();
   $('#cfDeckName').hidden=!!d;f.deck.required=!d;
   if(!d){$('#cfPal').hidden=true;return}
   const seen=new Set(),cards=[];
@@ -784,7 +990,7 @@ for(const k of ['starter','steps','endboard'])$('#comboForm')[k].addEventListene
 $('#comboForm').starter.addEventListener('input',()=>cfPaint());
 $('#cfDeck').addEventListener('change',cfDeckChanged);
 $('#cfCards').addEventListener('mousedown',e=>e.preventDefault());
-function openNewCombo(id){const f=$('#comboForm');f.reset();st.edit=null;cfField='steps';
+function openNewCombo(id){const f=$('#comboForm');f.reset();st.edit=null;cfField='steps';cfFl.set(null);
   const d=id?decks.find(x=>x.id===id):decks.find(x=>x.name===st.cdeck);
   cfSetDeck(d?d.id:'',d?'':st.cdeck);$('#cfTitle').textContent='展開ルートを追加';f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});f.title.focus()}
 $('#newCombo').addEventListener('click',()=>openNewCombo(''));
@@ -795,7 +1001,11 @@ $('#comboForm').addEventListener('submit',async ev=>{
   const old=st.edit?combos.find(c=>c.id===st.edit):null;
   const ld=decks.find(x=>x.id===f.deckId.value);
   if(!ld&&!f.deck.value.trim()){f.deck.focus();return}
-  const data={deck:ld?String(ld.name):f.deck.value.trim(),deckId:ld?ld.id:'',title:f.title.value.trim(),starter:f.starter.value.trim(),steps:f.steps.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,60),endboard:f.endboard.value.trim(),interrupts:n,memo:f.memo.value.trim(),by:old?old.by||me:me,at:old?old.at||Date.now():Date.now(),edited:Date.now()};
+  const fl=cfFl.get();let steps=f.steps.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,60);
+  // steps written by 「図から手順を作る」 follow the chart; hand-written steps are kept as they are
+  if(fl&&fl.edges.length&&(!steps.length||steps.every(s=>/^【[^】]+】.+ → /.test(s))))steps=flowSteps(fl).slice(0,60);
+  if(!steps.length&&!fl){note('手順を書くか、展開図を作ってください。');f.steps.focus();return}
+  const data={deck:ld?String(ld.name):f.deck.value.trim(),deckId:ld?ld.id:'',title:f.title.value.trim(),starter:f.starter.value.trim(),steps,flow:fl||null,endboard:f.endboard.value.trim(),interrupts:n,memo:f.memo.value.trim(),by:old?old.by||me:me,at:old?old.at||Date.now():Date.now(),edited:Date.now()};
   btn.disabled=true;
   data.kind='combo';try{const col=myCol;await (st.edit?col.doc(st.edit).set(data):col.add(data));f.hidden=true;st.edit=null;note('')}catch(e){fail(e)}
   btn.disabled=false;
