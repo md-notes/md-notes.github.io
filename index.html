@@ -140,6 +140,10 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 @media(max-width:900px){.dgrid{grid-template-columns:1fr}.prob{position:static}}
 @media(max-width:600px){.crow{grid-template-columns:minmax(0,1fr) auto auto}.crow select{grid-column:1/2;grid-row:2}}
 #comboForm{max-width:1100px}
+#shView{border:2px solid var(--vi2)}
+.shhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:start;margin-bottom:12px}
+.shc{font:400 clamp(32px,6vw,48px)/1.1 "Dela Gothic One",sans-serif;letter-spacing:.12em;color:var(--vi2);margin:6px 0 10px;overflow-wrap:anywhere}
+#shOut a{color:var(--vi2);overflow-wrap:anywhere}
 .flw{border:1px solid #2c2440;border-radius:12px;overflow:hidden;background:#14101f;color:#eee9f7}
 .flbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1px solid #2c2440;background:#1b1529}
 .flbar button{min-height:36px;padding:0 12px;font-size:13px}
@@ -210,6 +214,7 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 </header>
 <main>
   <div class="note" id="note"></div>
+  <section class="box" id="shView" hidden aria-live="polite"></section>
 
   <section id="v-stats">
     <div class="bar">
@@ -243,6 +248,9 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
     <div class="bar">
       <label>デッキを選ぶ<select id="dSel"></select></label>
       <button id="dNew" type="button">＋ 新しいデッキ</button>
+      <span style="flex:1"></span>
+      <label>共有コードで開く<input id="shIn" maxlength="14" placeholder="例：AB12CD34" autocomplete="off" style="width:11em;text-transform:uppercase"></label>
+      <button id="shGo" type="button" class="ghost">開く</button>
     </div>
     <div class="drop" id="nrDrop" tabindex="0" role="button" aria-label="ニューロンのデッキ画像を読み込む">ニューロンで共有したデッキ画像をここにドロップ<br><span class="hint">クリックして選ぶ・Ctrl+V で貼り付けもできます</span><br><span class="hint" id="dictMsg"></span><input type="file" id="nrFile" accept="image/*" hidden></div>
     <div class="box" id="nrPanel" hidden>
@@ -287,11 +295,13 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
       </div>
       <div class="acts wrap" id="dActs">
         <button type="button" id="dSave">保存</button>
+        <button type="button" class="ghost" id="dShare">共有コードを作る</button>
         <button type="button" class="ghost" id="dCopy">テキストでコピー</button>
         <button type="button" class="ghost" id="dRevert">変更を取り消す</button>
         <span id="dDel"></span>
       </div>
       <p class="hint" id="dMsg" aria-live="polite"></p>
+      <div class="box" id="shOut" hidden style="margin-top:14px"></div>
       <h2>このデッキの展開ルート</h2>
       <div id="dCombos"></div>
     </div>
@@ -1069,6 +1079,94 @@ $('#cQ').addEventListener('input',e=>{st.q=e.target.value;renderCombos();fillNam
 window.addEventListener('hashchange',route);
 initForm();wireDeck();wireNeuron();route();renderLists();render();
 
+// ---------- share a deck and its routes by code (shares/<code>, readable by anyone who has the code) ----------
+let fsRef=null,shData=null;
+const SH_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const shCode=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>SH_AB[x%32]).join('');
+const shLink=c=>location.origin+location.pathname+'?s='+c;
+const normCode=s=>{const t=String(s||'').trim(),m=t.match(/[?&]s=([A-Za-z0-9]+)/);return (m?m[1]:t).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)};
+const visHtml=d=>PARTS.map(([k,l])=>{const a=d[k].filter(c=>c.n.trim());if(!a.length)return '';return `<p class="vlabel">${l}</p><div class="vis">${a.flatMap(c=>Array.from({length:c.c},()=>okImg(c.img)?`<img src="${c.img}" alt="${esc(c.n)}" title="${esc(c.n)}">`:`<span title="${esc(c.n)}">${esc(c.n)}</span>`)).join('')}</div>`}).join('');
+function showShareOut(code){
+  const o=$('#shOut'),link=shLink(code);o.hidden=false;
+  o.innerHTML=`<p class="hint" style="font-weight:700">共有コード</p><p class="shc">${esc(code)}</p>
+  <div class="acts wrap"><button type="button" data-shcopy="${esc(link)}">リンクをコピー</button><button type="button" class="ghost" data-shcopy="${esc(code)}">コードだけコピー</button><button type="button" class="ghost" data-shhide>閉じる</button></div>
+  <p class="hint" style="margin-top:10px">リンク：<a href="${esc(link)}">${esc(link)}</a></p>
+  <p class="hint" style="margin-top:6px">リンクを送るか、相手にデッキ画面の「共有コードで開く」にコードを入れてもらってください。デッキと展開ルート（展開図も）を見て、自分のノートに取り込めます。あとでデッキを直しても共有した中身は変わらないので、そのときはもう一度コードを作ってください。</p>`;
+}
+$('#dShare').addEventListener('click',async e=>{
+  const cur=decks.find(d=>d.id===st.dk);
+  if(!cur||!fsRef||!me){$('#dMsg').textContent='保存したデッキを選んでから押してください。';return}
+  if(dirty){$('#dMsg').textContent='先に「保存」してから共有してください。';return}
+  const b=e.currentTarget;b.disabled=true;$('#dMsg').textContent='共有コードを作っています…';
+  const deck={name:String(cur.name||''),main:cleanList(cur.main),extra:cleanList(cur.extra),side:cleanList(cur.side)};
+  const combosShared=combosOf(cur).map(c=>({title:String(c.title||''),starter:String(c.starter||''),steps:Array.isArray(c.steps)?c.steps.map(String):[],endboard:String(c.endboard||''),interrupts:c.interrupts??null,memo:String(c.memo||''),flow:cleanFlow(c.flow)}));
+  const data={v:1,by:me,at:Date.now(),name:deck.name,deck,combos:combosShared};
+  if(JSON.stringify(data).length>900000)for(const k of ['main','extra','side'])deck[k]=deck[k].map(({img,...r})=>r);
+  try{
+    let code=null;
+    for(let i=0;i<4&&!code;i++){const c=shCode();try{await fsRef.collection('shares').doc(c).set(data);code=c}catch(err){if(!err||err.code!=='permission-denied')throw err}}
+    if(!code)throw {code:'permission-denied'};
+    showShareOut(code);$('#dMsg').textContent='';
+  }catch(err){$('#dMsg').textContent=err&&err.code==='permission-denied'?'共有できませんでした（サイト側の共有の設定がまだ有効になっていません）。':'共有できませんでした。少し待ってからもう一度お試しください。'}
+  b.disabled=false;
+});
+async function openShare(raw){
+  const code=normCode(raw),v=$('#shView');
+  if(code.length<6){$('#dMsg').textContent='共有コードを入れてください（8文字）。';return}
+  v.hidden=false;v.innerHTML='<p class="hint">共有された内容を読み込み中…</p>';v.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!fsRef){v.innerHTML='<p>このサイトの設定がまだ済んでいないため開けません。</p>';return}
+  try{
+    const s=await fsRef.collection('shares').doc(code).get();
+    if(!s.exists){v.innerHTML=`<p>コード「${esc(code)}」の共有は見つかりませんでした。コードを確かめてください。</p><div class="acts"><button type="button" class="ghost" data-shclose>閉じる</button></div>`;return}
+    const d=s.data()||{};
+    const deck={name:String(d.deck&&d.deck.name||d.name||'共有デッキ').slice(0,60),main:cleanList(d.deck&&d.deck.main),extra:cleanList(d.deck&&d.deck.extra),side:cleanList(d.deck&&d.deck.side)};
+    shData={code,deck,combos:(Array.isArray(d.combos)?d.combos:[]).slice(0,100).filter(c=>c&&typeof c==='object')};
+    renderShare();
+  }catch(e){v.innerHTML=`<p>読み込めませんでした。通信環境を確かめて、もう一度お試しください。</p><div class="acts"><button type="button" class="ghost" data-shclose>閉じる</button></div>`}
+}
+function renderShare(){
+  if(!shData)return;const v=$('#shView'),{code,deck,combos:cs}=shData;
+  v.innerHTML=`<div class="shhead"><div><p class="hint">共有されたデッキ（コード ${esc(code)}）</p><h2 style="margin:4px 0 6px">${esc(deck.name)}</h2>
+    <p class="hint">メイン ${sum(deck.main)}枚・EX ${sum(deck.extra)}枚・サイド ${sum(deck.side)}枚・展開ルート ${cs.length}個</p></div>
+    <div class="acts wrap"><button type="button" data-shimp>${me?'自分のノートに取り込む':'ログインして取り込む'}</button><button type="button" class="ghost" data-shclose>閉じる</button></div></div>
+    <p class="hint" id="shMsg" aria-live="polite"></p>${visHtml(deck)}
+    ${cs.length?`<h2>展開ルート</h2><div class="grid">${cs.map((c,i)=>`<article class="combo"><h3>${esc(c.title)}</h3>
+      <div class="chips">${String(c.starter||'').split(/[、,，]/).map(s=>s.trim()).filter(Boolean).map(s=>{const im=cardImg(deck,s);return `<span class="chip s">${im?`<img src="${im}" alt="">`:''}初動：${esc(s)}</span>`}).join('')}</div>
+      ${cleanFlow(c.flow)?`<div data-shflow="${i}"></div>`:''}
+      <ol class="chain">${(Array.isArray(c.steps)?c.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+      ${c.endboard?`<div class="end">最終盤面：${esc(c.endboard)}</div>`:''}${c.memo?`<div class="hint">⚠ ${esc(c.memo)}</div>`:''}</article>`).join('')}</div>`:''}`;
+  for(const el of v.querySelectorAll('[data-shflow]')){const fl=Flow(el,{deck:()=>deck});fl.set(cs[+el.dataset.shflow].flow)}
+}
+const clearShareParam=()=>{if(location.search)history.replaceState(null,'',location.pathname+location.hash)};
+async function importShare(btn){
+  const m=$('#shMsg');
+  if(!me||!myCol){const si=$('#signIn');if(si)si.click();m.textContent='ログインが終わったら、もう一度「自分のノートに取り込む」を押してください。';return}
+  const {deck,combos:cs}=shData;let name=deck.name||'共有デッキ';
+  if(decks.some(x=>x.name===name))name=(name+'（共有）').slice(0,60);
+  btn.disabled=true;m.textContent='取り込み中…';
+  try{
+    const now=Date.now();
+    const ref=await myCol.add({kind:'deck',name,format:'マスターデュエル',main:deck.main,extra:deck.extra,side:deck.side,by:me,at:now,edited:now});
+    for(const c of cs)await myCol.add({kind:'combo',deck:name,deckId:ref.id,title:String(c.title||'展開ルート').slice(0,80),starter:String(c.starter||'').slice(0,200),
+      steps:(Array.isArray(c.steps)?c.steps:[]).map(s=>String(s).slice(0,300)).slice(0,60),endboard:String(c.endboard||'').slice(0,300),
+      interrupts:c.interrupts==null||c.interrupts===''?null:Math.max(0,Math.min(20,parseInt(c.interrupts,10)||0)),memo:String(c.memo||'').slice(0,300),flow:cleanFlow(c.flow),by:me,at:now,edited:now});
+    shData=null;$('#shView').hidden=true;clearShareParam();
+    st.dk=ref.id;prefs.dk=ref.id;savePrefs();dirty=false;location.hash='deck';route();loadDraft();render();
+    $('#dMsg').textContent=`「${name}」と展開ルート${cs.length}個を取り込みました。`;
+  }catch(e){m.textContent='取り込めませんでした。もう一度お試しください。';btn.disabled=false}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-shimp'))importShare(b);
+  else if(b.hasAttribute('data-shclose')){shData=null;$('#shView').hidden=true;clearShareParam()}
+  else if(b.hasAttribute('data-shhide'))$('#shOut').hidden=true;
+  else if(b.dataset.shcopy){const t=b.dataset.shcopy,old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(_){b.textContent='コピーできませんでした'}setTimeout(()=>{b.textContent=old},1800)}
+});
+$('#shGo').addEventListener('click',()=>openShare($('#shIn').value));
+$('#shIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openShare(e.target.value)}});
+$('#dSel').addEventListener('change',()=>{$('#shOut').hidden=true});
+$('#dNew').addEventListener('click',()=>{$('#shOut').hidden=true});
+
 // ---------- backup: export / import ----------
 const KIND_OK=['combo','match','deck'];
 $('#bkOut').addEventListener('click',()=>{
@@ -1109,7 +1207,8 @@ async function bkImport(text){
   const acct=$('#acct');
   if(!window.firebase||!cfg||!cfg.apiKey){canWrite=false;note('このサイトはまだ設定が済んでいません（firebase-config.js）。');render();return}
   firebase.initializeApp(cfg);
-  const auth=firebase.auth(),fs=firebase.firestore();
+  const auth=firebase.auth(),fs=firebase.firestore();fsRef=fs;
+  {const sc0=new URLSearchParams(location.search).get('s');if(sc0)openShare(sc0)}
   let unsub=null,timer=null;
   const paintAcct=u=>{acct.innerHTML=u?`<span title="${esc(u.email||'')}">${esc(u.displayName||u.email||'ログイン中')}</span><button type="button" class="ghost" id="signOut">ログアウト</button>`:`<button type="button" id="signIn">Googleでログイン</button>`};
   acct.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -1124,10 +1223,10 @@ async function bkImport(text){
   auth.getRedirectResult().catch(()=>{});
   auth.onAuthStateChanged(u=>{
     if(unsub){unsub();unsub=null}clearTimeout(timer);
-    paintAcct(u);combos=[];matches=[];decks=[];st.del=null;st.edit=null;$('#comboForm').hidden=true;
+    paintAcct(u);combos=[];matches=[];decks=[];st.del=null;st.edit=null;$('#comboForm').hidden=true;$('#shOut').hidden=true;
     if(!u){db=null;myCol=null;me=null;canWrite=false;st.dk='';loadDraft();
       note('右上の「Googleでログイン」からログインすると、記録を保存できます。記録は自分だけが見られます。');render();return}
-    me=u.uid;db=fs;isAdmin=true;canWrite=true;
+    me=u.uid;db=fs;isAdmin=true;canWrite=true;if(shData)renderShare();
     // every person's records live under their own uid: the security rules let only that person read or write them
     myCol=fs.collection('users').doc(me).collection('items');
     note('読み込み中…');

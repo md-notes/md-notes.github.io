@@ -7,6 +7,13 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.kind in ['combo', 'match', 'deck'];
     }
+    // 共有コード：コードを知っている人だけが1件ずつ読める（一覧は取れない）。作れるのはログインした本人、消せるのは作った本人だけ。
+    match /shares/{code} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.by == request.auth.uid
+        && code.size() == 8;
+      allow delete: if request.auth != null && resource.data.by == request.auth.uid;
+    }
     // それ以外の場所はすべて禁止
     match /{document=**} {
       allow read, write: if false;
