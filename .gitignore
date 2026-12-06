@@ -1,0 +1,2 @@
+dict-tools/data/*
+!dict-tools/data/fp.tsv

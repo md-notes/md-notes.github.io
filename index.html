@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>デュエル展開・勝率ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a player's own duel notebook, quick to read between rounds
+   IDEA: a card-game deck box: a violet lid band, record slips inside, spell-teal and trap-vermilion marks
+   PICTURE: the live win-rate dial and matchup bars; the combo route drawn as a numbered chain
+   COLOUR and TYPE: white / deep violet field, teal support, vermilion accent; Dela Gothic One titles, Zen Kaku Gothic New body
+   LAYOUT: violet band with tabs, then one working view per tab; stacks to one column under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d1c);--ink:light-dark(#191424,#eee9f7);--mut:light-dark(#625a72,#a99fbd);--line:light-dark(#e4dfec,#2c2440);--card:light-dark(#faf8fd,#1b1529);--vi:#4a1f78;--vi2:light-dark(#4a1f78,#b58cf0);--te:light-dark(#0b7f82,#3cc3c6);--ve:light-dark(#d2461f,#ff7650);--field:light-dark(#fff,#221a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.top{background:var(--vi);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px) 0}
+.top h1{font-size:clamp(28px,4.4vw,44px)}
+.top p{margin:6px 0 18px;color:#dccdf2;max-width:60ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e6dbf6;text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--vi2)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--te);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 60px}
+.note{background:light-dark(#fff3ee,#3a1d16);border-left:4px solid var(--ve);padding:10px 14px;margin-bottom:18px;border-radius:6px}
+.note:empty{display:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:22px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:700}
+input,select,textarea{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:120px;resize:vertical}
+button{font:700 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:8px;border:0;cursor:pointer;background:var(--te);color:#fff}
+button.ghost{background:transparent;color:var(--vi2);border:1.5px solid var(--line)}
+button.danger{background:var(--ve)}
+button:disabled{opacity:.5;cursor:default}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-bottom:34px}
+.dial{position:relative;aspect-ratio:1;max-width:300px}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial .big{font-size:clamp(44px,8vw,64px);color:var(--vi2)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.fig1{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fig1 b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:28px;white-space:nowrap}
+.fig1 span{color:var(--mut);font-size:14px}
+.streak{display:flex;gap:5px;flex-wrap:wrap;margin-top:16px}
+.streak i{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font:700 13px/1 inherit;font-style:normal;color:#fff;background:var(--te)}
+.streak i.L{background:var(--ve)}.streak i.D{background:var(--mut)}
+h2{font-size:clamp(22px,2.6vw,28px);margin:34px 0 14px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:12px;align-items:center}
+.row .nm{font-weight:700;overflow-wrap:anywhere}
+.track{height:22px;background:light-dark(#fbe3dc,#3b2019);border-radius:6px;overflow:hidden}
+.track div{height:100%;background:var(--te);border-radius:6px 0 0 6px}
+.row .v{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;color:var(--mut);font-size:14px}
+.row .v b{color:var(--ink);font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:13px}
+.res{font-weight:700;white-space:nowrap}.res.W{color:var(--te)}.res.L{color:var(--ve)}
+.empty{color:var(--mut);padding:26px;border:1.5px dashed var(--line);border-radius:12px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.combo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
+.combo h3{margin:0;font-size:19px;line-height:1.3}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:light-dark(#ece4f7,#2e2345);color:var(--vi2);font-weight:700}
+.chip.s{background:light-dark(#dff3f3,#123536);color:var(--te)}
+ol.chain{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.chain li{counter-increment:s;position:relative;padding:0 0 12px 40px}
+ol.chain li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--vi);color:#fff;display:grid;place-items:center;font:700 13px/1 inherit}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.end{border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.end b{color:var(--ve)}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}
+.acts{display:flex;gap:6px}
+.acts button{min-height:36px;padding:0 12px;font-size:13px}
+form.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px;max-width:720px;margin-bottom:28px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:8px;color:var(--ink);cursor:pointer;font-size:15px}
+.seg input:checked+span{color:#fff}
+.seg label:has(input:checked){background:var(--vi);border-color:var(--vi);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--te);outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);margin:0}
+.fig{position:relative;min-height:240px;background:var(--card);border:1px solid var(--line);border-radius:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px "Zen Kaku Gothic New",sans-serif;fill:var(--mut)}
+.mtag{white-space:nowrap;font-size:13px;font-weight:700;color:var(--vi2)}
+.dhead{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.counts{display:flex;gap:8px;flex-wrap:wrap}
+.cnt{padding:9px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cnt.bad{border-color:var(--ve);color:var(--ve)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:start;margin-bottom:18px}
+.part{border:1px solid var(--line);border-top:4px solid var(--vi);border-radius:12px;padding:12px;margin-bottom:16px;background:var(--card)}
+.part.extra{border-top-color:#9a4fd6}.part.side{border-top-color:var(--te)}
+.part h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,8em) auto;gap:6px;align-items:center;margin-bottom:6px}
+.crow.nt{grid-template-columns:minmax(0,1fr) auto auto}
+.crow input,.crow select{min-height:40px;padding:6px 10px}
+.step{display:flex;align-items:center;gap:2px}
+.step button,.crow .x{min-height:40px;min-width:40px;padding:0;background:transparent;color:var(--vi2);border:1.5px solid var(--line);font-size:18px}
+.step b{min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
+.addc{background:transparent;color:var(--vi2);border:1.5px dashed var(--line);width:100%}
+.prob{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.prob h2{margin:0 0 10px;font-size:22px}.ph{font-size:15px;margin:18px 0 8px}
+.prob .row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.prob .row .track{grid-column:1/-1;grid-row:2;height:10px}
+.prob .row .nm{font-size:14px}.prob .row .sub{font-weight:400;color:var(--mut);font-size:13px}
+.panel2 summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+.wrap{flex-wrap:wrap}
+.clist{display:grid;gap:8px}.clist button{justify-self:start}
+.drop{border:2px dashed var(--vi2);border-radius:14px;padding:22px;text-align:center;font-weight:700;color:var(--vi2);cursor:pointer;margin-bottom:20px;background:var(--card)}
+.drop.on{background:light-dark(#efe6fa,#2a1f3d)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:24px}
+.nrgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+#nrCv{width:100%;height:auto;border-radius:8px;display:block}
+.nrsec{margin-bottom:16px}
+.nrsec h3{display:flex;gap:10px;align-items:center;font-size:15px;margin:0 0 8px;flex-wrap:wrap}
+.nrsec h3 select{width:auto;min-height:36px;padding:4px 8px}
+.nrc{display:grid;grid-template-columns:44px auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
+.nrc img{width:44px;height:63px;object-fit:cover;border-radius:4px;display:block}
+.nrc b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.nmw{display:flex;gap:6px;align-items:center}
+.okm{font-size:12px;color:var(--te);font-weight:700;margin-top:2px}
+.cands{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:12px;color:var(--mut);align-items:center}
+.cands button{min-height:30px;padding:0 8px;font-size:12px;font-weight:700;background:light-dark(#ece4f7,#2e2345);color:var(--vi2)}
+.th{width:30px;height:43px;object-fit:cover;border-radius:3px;flex:none}
+.pal{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:2px}
+.pal button{min-height:34px;padding:2px 10px 2px 3px;font-size:13px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.pal button.on{border-color:var(--te);box-shadow:inset 0 0 0 1px var(--te)}
+.pal button img{width:22px;height:32px;object-fit:cover;border-radius:2px}
+.pal button.nt{padding-left:10px}
+.chip img{width:18px;height:26px;object-fit:cover;border-radius:2px;vertical-align:middle;margin:-4px 6px -4px -6px}
+.clist details summary{cursor:pointer}.clist ol{margin:8px 0 0}
+.vis{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.vis img,.vis span{width:100%;aspect-ratio:.7;object-fit:cover;border-radius:4px;display:block}
+.vis span{background:var(--line);font-size:10px;line-height:1.2;padding:3px;overflow:hidden}
+.vlabel{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 4px}
+@media(max-width:700px){.nrgrid{grid-template-columns:1fr}}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr}.prob{position:static}}
+@media(max-width:600px){.crow{grid-template-columns:minmax(0,1fr) auto auto}.crow select{grid-column:1/2;grid-row:2}}
+.acct{float:right;display:flex;gap:10px;align-items:center;margin-left:16px;color:#dccdf2;font-size:14px;font-weight:700}
+.acct button{background:#fff;color:var(--vi);min-height:40px}
+.acct button.ghost{background:transparent;color:#fff;border-color:#8d6bbd}
+.acct span{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.acct{float:none;margin:0 0 12px;justify-content:flex-end}}
+[hidden]{display:none!important}
+@media(max-width:600px){.hero{grid-template-columns:1fr;justify-items:center}.figs{width:100%}.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;grid-row:2}.two{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.dial circle.fg{transition:stroke-dasharray .6s ease}.track div{transition:width .5s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="acct" id="acct" aria-live="polite"></div>
+  <h1>デュエル展開・勝率ノート</h1>
+  <p>展開ルートと対戦結果を記録して、デッキごとの勝率と相性を自動でまとめます。記録は自分だけが見られます（他の人には見えません）。</p>
+  <nav>
+    <a href="#stats" data-t="stats">勝率</a>
+    <a href="#deck" data-t="deck">デッキ</a>
+    <a href="#combos" data-t="combos">展開ルート</a>
+    <a href="#record" data-t="record">対戦を記録</a>
+  </nav>
+</header>
+<main>
+  <div class="note" id="note"></div>
+
+  <section id="v-stats">
+    <div class="bar">
+      <label>使用デッキで絞り込む<select id="fDeck"></select></label>
+      <div><div class="hint" style="font-weight:700;margin-bottom:4px">対戦モード</div>
+        <div class="seg" id="fMode"><label><input type="radio" name="fm" value="" checked>すべて</label><label><input type="radio" name="fm" value="rank">ランク戦</label><label><input type="radio" name="fm" value="rate">レート戦</label><label><input type="radio" name="fm" value="free">その他</label></div></div>
+    </div>
+    <div class="hero">
+      <div class="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="14"/><circle class="fg" id="ring" cx="60" cy="60" r="50" fill="none" stroke="var(--te)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
+        <div class="in"><div class="big" id="wr">–</div><div style="color:var(--mut)">勝率</div></div></div>
+      <div>
+        <div class="figs" id="figs"></div>
+        <div class="streak" id="streak" aria-label="直近の結果"></div>
+      </div>
+    </div>
+    <div id="modeBox"><h2>ランク戦・レート戦の比較</h2><div class="rows" id="modeRows"></div></div>
+    <div id="rankBox"><h2>ランク別の勝率</h2><div class="rows" id="rankRows"></div></div>
+    <div id="rateBox"><h2>レートの推移</h2>
+      <div class="fig" id="rateFig" style="min-height:240px"><svg id="rateSvg" role="img" aria-label="レートの推移"></svg></div>
+      <div class="empty" id="rateEmpty" hidden>レート戦の記録がまだありません。記録するときに「レート戦」を選んでレートを入れてください。</div>
+      <h2>レート帯別の勝率</h2><div class="rows" id="rateRows"></div></div>
+    <h2>相手デッキ別の勝率</h2>
+    <div class="rows" id="vsRows"></div>
+    <h2>使用デッキ別の勝率</h2>
+    <div class="rows" id="deckRows"></div>
+    <h2>対戦履歴</h2>
+    <div id="hist"></div>
+  </section>
+
+  <section id="v-deck" hidden>
+    <div class="bar">
+      <label>デッキを選ぶ<select id="dSel"></select></label>
+      <button id="dNew" type="button">＋ 新しいデッキ</button>
+    </div>
+    <div class="drop" id="nrDrop" tabindex="0" role="button" aria-label="ニューロンのデッキ画像を読み込む">ニューロンで共有したデッキ画像をここにドロップ<br><span class="hint">クリックして選ぶ・Ctrl+V で貼り付けもできます</span><br><span class="hint" id="dictMsg"></span><input type="file" id="nrFile" accept="image/*" hidden></div>
+    <div class="box" id="nrPanel" hidden>
+      <h2 style="margin:0 0 6px">画像から読み取ったデッキ</h2>
+      <p class="hint" id="nrSum"></p>
+      <div class="nrgrid" style="margin-top:12px">
+        <div><canvas id="nrCv"></canvas></div>
+        <div id="nrList"></div>
+      </div>
+      <div class="acts wrap" style="margin-top:12px">
+        <button type="button" id="nrAI" hidden>カード名を読み取る</button>
+        <button type="button" id="nrNew">新しいデッキとして取り込む</button>
+        <button type="button" class="ghost" id="nrAdd">今のデッキに追加</button>
+        <button type="button" class="ghost" id="nrClose">閉じる</button>
+      </div>
+      <p class="hint" id="nrMsg" aria-live="polite"></p>
+    </div>
+    <div class="empty" id="dEmpty">まだデッキがありません。「＋ 新しいデッキ」から作れます（マスターデュエル：メイン40〜60枚・EX15枚まで・サイド15枚まで）。</div>
+    <div id="dEd" hidden>
+      <div class="dhead">
+        <label style="flex:1 1 240px">デッキ名<input id="dName" maxlength="60" placeholder="例：〇〇ビート"></label>
+        <div class="counts" id="dCounts"></div>
+      </div>
+      <div class="dgrid">
+        <div>
+          <div id="dVis"></div>
+          <div id="dLists"></div>
+          <details class="panel2"><summary>テキストからまとめて入力</summary>
+            <p class="hint">1行に「枚数 カード名」。<code>#エクストラ</code> <code>#サイド</code> の行のあとはその場所に入ります。</p>
+            <textarea id="dPaste" placeholder="3 カードA&#10;2 カードB&#10;#エクストラ&#10;1 カードC"></textarea>
+            <div class="acts" style="margin-top:8px"><button type="button" id="dImport">今のリストに追加</button></div>
+          </details>
+        </div>
+        <aside class="prob">
+          <h2>初手の確率</h2>
+          <div class="seg" id="hSeg" style="margin-bottom:12px"><label><input type="radio" name="hand" value="5" checked>先攻（5枚）</label><label><input type="radio" name="hand" value="6">後攻（6枚）</label></div>
+          <div class="rows" id="pTags"></div>
+          <h3 class="ph">カードごと（1枚以上引く）</h3>
+          <div class="rows" id="pCards"></div>
+          <p class="hint" style="margin-top:10px">メインデッキの枚数とタグから計算します（超幾何分布）。</p>
+        </aside>
+      </div>
+      <div class="acts wrap" id="dActs">
+        <button type="button" id="dSave">保存</button>
+        <button type="button" class="ghost" id="dCopy">テキストでコピー</button>
+        <button type="button" class="ghost" id="dRevert">変更を取り消す</button>
+        <span id="dDel"></span>
+      </div>
+      <p class="hint" id="dMsg" aria-live="polite"></p>
+      <h2>このデッキの展開ルート</h2>
+      <div id="dCombos"></div>
+    </div>
+  </section>
+
+  <section id="v-combos" hidden>
+    <div class="bar">
+      <label>デッキ<select id="cDeck"></select></label>
+      <label style="flex:1 1 200px">検索（カード名・ルート名）<input id="cQ" type="search" placeholder="例：初動の名前"></label>
+      <button id="newCombo" type="button">＋ ルートを追加</button>
+    </div>
+    <form class="panel" id="comboForm" hidden>
+      <h2 style="margin:0" id="cfTitle">展開ルートを追加</h2>
+      <div class="two">
+        <label>デッキ<select name="deckId" id="cfDeck"></select></label>
+        <label>ルート名<input name="title" required maxlength="80" placeholder="例：1枚初動・基本ルート"></label>
+      </div>
+      <label id="cfDeckName" hidden>デッキ名（デッキタブに未登録のとき）<input name="deck" list="decks" maxlength="60"></label>
+      <div id="cfPal" hidden><p class="hint" style="margin:0 0 6px">デッキのカード：押すと、いま選んでいる欄（初動カード・手順・最終盤面）に名前が入ります。初動カード欄では押すたびに入れる／外すを切り替えます。</p><div class="pal" id="cfCards"></div></div>
+      <label>初動カード（読点「、」かカンマで区切る）<input name="starter" maxlength="200"></label>
+      <label>手順（1行に1手順）<textarea name="steps" required maxlength="4000" placeholder="カードAを通常召喚→効果でカードBをサーチ&#10;カードBを特殊召喚&#10;…"></textarea></label>
+      <div class="two">
+        <label>最終盤面<input name="endboard" maxlength="300"></label>
+        <label>妨害の数<input name="interrupts" type="number" min="0" max="20" inputmode="numeric"></label>
+      </div>
+      <label>止められやすいポイント・メモ<input name="memo" maxlength="300"></label>
+      <div class="acts"><button type="submit">保存</button><button type="button" class="ghost" id="cfCancel">やめる</button></div>
+    </form>
+    <div class="grid" id="comboList"></div>
+  </section>
+
+  <section id="v-record" hidden>
+    <form class="panel" id="matchForm">
+      <h2 style="margin:0">対戦結果を記録</h2>
+      <div class="two">
+        <label>自分のデッキ<input name="deck" list="decks" required maxlength="60"></label>
+        <label>相手のデッキ<input name="opp" list="decks" required maxlength="60"></label>
+      </div>
+      <div class="two">
+        <div><div class="hint" style="font-weight:700;margin-bottom:4px">先攻・後攻</div>
+          <div class="seg"><label><input type="radio" name="turn" value="先" checked>先攻</label><label><input type="radio" name="turn" value="後">後攻</label></div></div>
+        <div><div class="hint" style="font-weight:700;margin-bottom:4px">結果</div>
+          <div class="seg"><label><input type="radio" name="res" value="W" checked>勝ち</label><label><input type="radio" name="res" value="L">負け</label><label><input type="radio" name="res" value="D">引き分け</label></div></div>
+      </div>
+      <div><div class="hint" style="font-weight:700;margin-bottom:4px">対戦モード</div>
+        <div class="seg"><label><input type="radio" name="mode" value="rank" checked>ランク戦</label><label><input type="radio" name="mode" value="rate">レート戦</label><label><input type="radio" name="mode" value="free">その他（フリー・イベント）</label></div></div>
+      <div class="two" id="rankIn">
+        <label>ランク<select name="rank"></select></label>
+        <label>段階<select name="tier"><option value="5">V</option><option value="4">IV</option><option value="3">III</option><option value="2">II</option><option value="1">I</option></select></label>
+      </div>
+      <div class="two" id="rateIn" hidden>
+        <label>対戦後のレート<input name="rating" type="number" min="0" max="9999" step="0.01" inputmode="decimal" placeholder="例：1520"></label>
+      </div>
+      <div class="two">
+        <label>使った展開ルート（任意）<select name="combo" id="mCombo"></select></label>
+        <label>日付<input name="date" type="date" required></label>
+      </div>
+      <label>メモ（止められたカードなど）<input name="memo" maxlength="300"></label>
+      <div class="acts"><button type="submit">記録する</button></div>
+      <p class="hint" id="mDone" aria-live="polite"></p>
+    </form>
+  </section>
+  <details class="panel2 box" id="dataBox" style="margin-top:40px">
+    <summary>記録のバックアップ・読み込み</summary>
+    <p class="hint">すべての記録（対戦・デッキ・展開ルート）をファイルに書き出したり、書き出したファイルを読み込んだりできます。Claude版のノートから書き出したファイルもそのまま読み込めます。同じファイルを2回読み込んでも記録は増えません。</p>
+    <div class="acts wrap" style="margin-top:12px">
+      <button type="button" id="bkOut">ファイルに書き出す</button>
+      <button type="button" class="ghost" id="bkIn">ファイルを読み込む</button>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+    <label style="margin-top:14px">Claude版でコピーした記録をここに貼り付けて読み込むこともできます<textarea id="bkText" placeholder="Ctrl+V で貼り付け" style="min-height:80px"></textarea></label>
+    <div class="acts" style="margin-top:8px"><button type="button" class="ghost" id="bkPaste">貼り付けた記録を読み込む</button></div>
+    <p class="hint" id="bkMsg" aria-live="polite" style="margin-top:8px"></p>
+  </details>
+  <datalist id="decks"></datalist>
+  <datalist id="allCards"></datalist>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let db=null,user=null,me=null,isAdmin=false,canWrite=true,myCol=null;
+let combos=[],matches=[],loaded={c:false,m:false};
+const names={};
+const st={tab:'stats',deck:'',mode:'',hand:5,dk:'',cdeck:'',q:'',edit:null,del:null};
+try{st.deck=localStorage.getItem('dn-deck')||''}catch(e){}
+
+const note=t=>{$('#note').textContent=t||''};
+const pct=(w,l)=>w+l?Math.round(w*100/(w+l)):null;
+const tally=a=>{let W=0,L=0,D=0;for(const m of a){if(m.res==='W')W++;else if(m.res==='L')L++;else D++}return{W,L,D,n:a.length,p:pct(W,L)}};
+const mine=x=>isAdmin||(me&&x.by===me);
+const RANKS=['ルーキー','ブロンズ','シルバー','ゴールド','プラチナ','ダイヤ','マスター'];
+const ROMAN=['','I','II','III','IV','V'];
+const MODES={rank:'ランク戦',rate:'レート戦',free:'その他'};
+const modeOf=m=>MODES[m.mode]?m.mode:'free';
+const modeLabel=m=>{const k=modeOf(m);if(k==='rank')return `${m.rank||''}${ROMAN[m.tier]?' '+ROMAN[m.tier]:''}`;if(k==='rate')return m.rating!=null&&m.rating!==''?`レート ${m.rating}`:'レート戦';return 'その他'};
+const byTime=(x,y)=>String(x.date).localeCompare(String(y.date))||(x.at||0)-(y.at||0);
+let rateSeries=[];
+let prefs={};try{prefs=JSON.parse(localStorage.getItem('dn-prefs')||'{}')||{}}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem('dn-prefs',JSON.stringify(prefs))}catch(e){}};
+
+function route(){
+  const h=location.hash.slice(1);st.tab=['stats','deck','combos','record'].includes(h)?h:'stats';
+  for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.dataset.t===st.tab);
+  for(const t of ['stats','deck','combos','record'])$('#v-'+t).hidden=t!==st.tab;
+}
+
+function deckList(){return [...new Set([...decks.map(d=>d.name),...combos.map(c=>c.deck),...matches.map(m=>m.deck),...matches.map(m=>m.opp)].filter(Boolean).map(String))].sort((a,b)=>a.localeCompare(b,'ja'))}
+function myDecks(){return [...new Set([...decks.map(d=>d.name),...combos.map(c=>c.deck),...matches.map(m=>m.deck)].filter(Boolean).map(String))].sort((a,b)=>a.localeCompare(b,'ja'))}
+function fillSelect(sel,opts,val,all){sel.innerHTML=`<option value="">${all}</option>`+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');sel.value=opts.includes(val)?val:''}
+
+function barRows(groups){
+  if(!groups.length)return '<div class="empty">まだ対戦記録がありません。「対戦を記録」から追加できます。</div>';
+  return groups.map(([k,t])=>`<div class="row"><div class="nm">${esc(k)}</div><div class="track" title="${t.p??'-'}%"><div style="width:${t.p??0}%"></div></div><div class="v"><b>${t.p==null?'–':t.p+'%'}</b>　${t.n}戦 ${t.W}勝${t.L}敗${t.D?t.D+'分':''}</div></div>`).join('');
+}
+function group(a,key){const g={};for(const m of a){const k=String(m[key]||'不明');(g[k]=g[k]||[]).push(m)}return Object.entries(g).map(([k,v])=>[k,tally(v)]).sort((x,y)=>y[1].n-x[1].n)}
+
+function renderStats(){
+  fillSelect($('#fDeck'),myDecks(),st.deck,'すべてのデッキ');st.deck=$('#fDeck').value;
+  const byDeck=matches.filter(m=>!st.deck||m.deck===st.deck);
+  const a=byDeck.filter(m=>!st.mode||modeOf(m)===st.mode);
+  const t=tally(a),f=tally(a.filter(m=>m.turn==='先')),b=tally(a.filter(m=>m.turn==='後'));
+  // mode comparison
+  $('#modeBox').hidden=!!st.mode;
+  $('#modeRows').innerHTML=barRows(Object.keys(MODES).map(k=>[MODES[k],tally(byDeck.filter(m=>modeOf(m)===k))]).filter(([,v])=>v.n));
+  // rank
+  const rk=a.filter(m=>modeOf(m)==='rank');
+  $('#rankBox').hidden=st.mode==='rate'||st.mode==='free';
+  const rg={};for(const m of rk){const k=String(m.rank||'不明');(rg[k]=rg[k]||[]).push(m)}
+  const rIdx=k=>{const i=RANKS.indexOf(k);return i<0?99:i};
+  $('#rankRows').innerHTML=rk.length?barRows(Object.entries(rg).sort((x,y)=>rIdx(y[0])-rIdx(x[0])).map(([k,v])=>[k,tally(v)])):'<div class="empty">ランク戦の記録がまだありません。</div>';
+  // rate
+  const rt=a.filter(m=>modeOf(m)==='rate'&&m.rating!==''&&m.rating!=null&&isFinite(+m.rating));
+  $('#rateBox').hidden=st.mode==='rank'||st.mode==='free';
+  rateSeries=[...rt].sort(byTime).slice(-200);
+  $('#rateFig').hidden=!rateSeries.length;$('#rateEmpty').hidden=!!rateSeries.length;drawRate();
+  const bg={};for(const m of rt){const k=Math.floor(+m.rating/100)*100;(bg[k]=bg[k]||[]).push(m)}
+  $('#rateRows').innerHTML=rt.length?barRows(Object.entries(bg).sort((x,y)=>y[0]-x[0]).map(([k,v])=>[k+'台',tally(v)])):'<div class="empty">レート戦の記録がまだありません。</div>';
+  $('#wr').textContent=t.p==null?'–':t.p+'%';
+  $('#ring').setAttribute('stroke-dasharray',`${(t.p||0)*3.1416} 400`);$('#ring').style.opacity=t.p?1:0;
+  const fig=(v,l)=>`<div class="fig1"><b>${v}</b><span>${l}</span></div>`;
+  $('#figs').innerHTML=fig(t.n+'戦',`${t.W}勝 ${t.L}敗${t.D?' '+t.D+'分':''}`)+fig(f.p==null?'–':f.p+'%',`先攻の勝率（${f.n}戦）`)+fig(b.p==null?'–':b.p+'%',`後攻の勝率（${b.n}戦）`)+(rateSeries.length?fig(esc(rateSeries[rateSeries.length-1].rating),'最新のレート')+fig(esc(Math.max(...rateSeries.map(m=>+m.rating))),'最高レート'):'');
+  const recent=[...a].sort(byDate).slice(0,20);
+  $('#streak').innerHTML=recent.length?'<span class="hint" style="width:100%">直近の結果（左が新しい）</span>'+recent.map(m=>`<i class="${esc(m.res)}" title="${esc(m.opp)}">${m.res==='W'?'勝':m.res==='L'?'負':'分'}</i>`).join(''):'';
+  $('#vsRows').innerHTML=barRows(group(a,'opp'));
+  $('#deckRows').innerHTML=barRows(group(matches,'deck'));
+  const cname=id=>{const c=combos.find(c=>c.id===id);return c?c.title:''};
+  $('#hist').innerHTML=recent.length?`<table class="stack"><thead><tr><th>日付</th><th>自分</th><th>相手</th><th>先後</th><th>モード</th><th>結果</th><th>ルート</th><th>メモ</th><th></th></tr></thead><tbody>${[...a].sort(byDate).slice(0,100).map(m=>`<tr><td style="white-space:nowrap">${esc(m.date)}</td><td>${esc(m.deck)}</td><td>${esc(m.opp)}</td><td>${esc(m.turn)}攻</td><td class="mtag">${esc(modeLabel(m))}</td><td class="res ${esc(m.res)}">${m.res==='W'?'勝ち':m.res==='L'?'負け':'引分'}</td><td>${esc(cname(m.combo))}</td><td>${esc(m.memo)}</td><td>${canWrite&&mine(m)?delBtn('m',m.id):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">まだ対戦記録がありません。</div>';
+}
+function drawRate(){
+  const s=$('#rateSvg'),W=s.clientWidth,H=s.clientHeight,n=rateSeries.length;
+  if(!n||!W||!H){s.innerHTML='';return}
+  const vs=rateSeries.map(m=>+m.rating);let lo=Math.min(...vs),hi=Math.max(...vs);
+  if(hi-lo<40){const c=(hi+lo)/2;lo=c-20;hi=c+20}
+  const pl=W<520?40:52,pr=14,pt=16,pb=W<520?14:30;
+  const x=i=>pl+(n<2?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+  const ticks=[lo,(lo+hi)/2,hi].map(v=>Math.round(v));
+  let g=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
+  g+=`<polyline fill="none" stroke="var(--vi2)" stroke-width="2.5" stroke-linejoin="round" points="${rateSeries.map((m,i)=>x(i)+','+y(+m.rating)).join(' ')}"/>`;
+  if(n<=80)g+=rateSeries.map((m,i)=>`<circle cx="${x(i)}" cy="${y(+m.rating)}" r="4" fill="${m.res==='W'?'var(--te)':m.res==='L'?'var(--ve)':'var(--mut)'}"><title>${esc(m.date)} ${esc(m.rating)}</title></circle>`).join('');
+  if(W>=520)g+=`<text x="${pl}" y="${H-8}">${esc(rateSeries[0].date)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end">${esc(rateSeries[n-1].date)}</text>`;
+  s.innerHTML=g;
+}
+const byDate=(x,y)=>String(y.date).localeCompare(String(x.date))||(y.at||0)-(x.at||0);
+const delBtn=(k,id)=>st.del===k+id?`<span class="acts"><button type="button" class="danger" data-delok="${k}" data-id="${esc(id)}">本当に削除</button><button type="button" class="ghost" data-delno>戻す</button></span>`:`<button type="button" class="ghost" data-del="${k}" data-id="${esc(id)}" style="min-height:36px;padding:0 12px;font-size:13px">削除</button>`;
+
+function renderCombos(){
+  fillSelect($('#cDeck'),[...new Set(combos.map(deckName).filter(Boolean))].sort(),st.cdeck,'すべて');st.cdeck=$('#cDeck').value;
+  const q=st.q.trim().toLowerCase();
+  const list=combos.filter(c=>(!st.cdeck||deckName(c)===st.cdeck)&&(!q||[c.title,c.starter,c.endboard,...(c.steps||[])].join(' ').toLowerCase().includes(q))).sort((a,b)=>deckName(a).localeCompare(deckName(b),'ja')||(b.at||0)-(a.at||0));
+  $('#newCombo').hidden=!canWrite;
+  if(!list.length){$('#comboList').innerHTML=`<div class="empty" style="grid-column:1/-1">${combos.length?'条件に合うルートがありません。':'まだ展開ルートがありません。「＋ ルートを追加」から登録できます。'}</div>`;return}
+  $('#comboList').innerHTML=list.map(c=>{
+    const t=tally(matches.filter(m=>m.combo===c.id));
+    const st0=starters(c),cd=comboDeck(c);
+    return `<article class="combo"><div class="chips"><span class="chip">${esc(deckName(c))}${cd?'':'（デッキ未登録）'}</span>${st0.map(s=>{const im=cardImg(cd,s);return `<span class="chip s">${im?`<img src="${im}" alt="">`:''}初動：${esc(s)}</span>`}).join('')}</div>
+    <h3>${esc(c.title)}</h3>
+    <ol class="chain">${(Array.isArray(c.steps)?c.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    ${c.endboard||c.interrupts!=null&&c.interrupts!==''?`<div class="end">最終盤面：${esc(c.endboard)}${c.interrupts!=null&&c.interrupts!==''?`　<b>妨害 ${esc(c.interrupts)}</b>`:''}</div>`:''}
+    ${c.memo?`<div class="hint">⚠ ${esc(c.memo)}</div>`:''}
+    ${(()=>{const p5=starterChance(c,5),p6=starterChance(c,6);return p5==null?'':`<div class="hint">初動を引く確率：先攻 <b style="color:var(--ink)">${fmtP(p5)}</b>・後攻 <b style="color:var(--ink)">${fmtP(p6)}</b>（紐付けたデッキから計算）</div>`})()}
+    <div class="meta"><span>このルートの勝率：<b style="color:var(--ink)">${t.p==null?'記録なし':t.p+'%'}</b>${t.n?`（${t.n}戦）`:''}　<span class="who" data-u="${esc(c.by)}"></span></span>
+    ${canWrite&&mine(c)?`<span class="acts"><button type="button" class="ghost" data-edit="${esc(c.id)}">編集</button>${delBtn('c',c.id)}</span>`:''}</div></article>`}).join('');
+}
+
+function renderRecord(){
+  const f=$('#matchForm');f.hidden=!canWrite;
+  const d=f.deck.value.trim(),sel=$('#mCombo'),v=sel.value;
+  const opts=combos.filter(c=>!d||deckName(c)===d);
+  sel.innerHTML='<option value="">使っていない／未登録</option>'+opts.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
+  if(opts.some(c=>c.id===v))sel.value=v;
+  if(!f.date.value)f.date.value=today();
+  const md=f.mode.value;$('#rankIn').hidden=md!=='rank';$('#rateIn').hidden=md!=='rate';f.rating.required=md==='rate';
+}
+function initForm(){
+  const f=$('#matchForm');
+  f.rank.innerHTML=RANKS.map(r=>`<option>${r}</option>`).join('');
+  if(prefs.deck)f.deck.value=prefs.deck;
+  if(MODES[prefs.mode])f.mode.value=prefs.mode;
+  if(RANKS.includes(prefs.rank))f.rank.value=prefs.rank;
+  if(prefs.tier)f.tier.value=String(prefs.tier);
+  if(prefs.rating!=null)f.rating.value=prefs.rating;
+  f.addEventListener('change',e=>{if(['mode','rank','tier'].includes(e.target.name)){prefs[e.target.name]=e.target.value;savePrefs();renderRecord()}});
+  for(const r of document.querySelectorAll('#fMode input'))r.addEventListener('change',e=>{st.mode=e.target.value;renderStats();fillNames()});
+  const ro=new ResizeObserver(drawRate);ro.observe($('#rateFig'));
+}
+
+async function fillNames(){
+  if(!user)return;
+  const ids=[...new Set([...document.querySelectorAll('.who[data-u]')].map(e=>e.dataset.u).filter(Boolean))];
+  if(!ids.length)return;
+  try{const ps=await user.profiles(ids);for(const e of document.querySelectorAll('.who[data-u]')){const p=ps[e.dataset.u];const n=(p&&p.name)||'';e.textContent=n?(e.tagName==='TD'?n:'登録：'+n):''}}catch(e){}
+}
+
+// ---------- deck builder ----------
+const PARTS=[['main','メインデッキ',40,60],['extra','エクストラデッキ',0,15],['side','サイドデッキ',0,15]];
+const TAGS=[['start','初動'],['hand','手札誘発'],['ext','展開札'],['int','妨害'],['brick','事故札'],['other','その他']];
+const tagName=k=>(TAGS.find(t=>t[0]===k)||TAGS[5])[1];
+const blank=()=>({name:'',main:[],extra:[],side:[]});
+const okImg=s=>typeof s==='string'&&s.length<16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+const cleanList=a=>(Array.isArray(a)?a:[]).slice(0,60).map(c=>{const o={n:String(c&&c.n||'').slice(0,80),c:Math.max(1,Math.min(3,parseInt(c&&c.c,10)||1)),t:TAGS.some(t=>t[0]===(c&&c.t))?c.t:'other'};if(c&&okImg(c.img))o.img=c.img;return o});
+const fromDoc=d=>({name:String(d.name||''),main:cleanList(d.main),extra:cleanList(d.extra),side:cleanList(d.side)});
+const sum=a=>a.reduce((s,c)=>s+(c.n.trim()?c.c:0),0);
+let decks=[],draft=blank(),dirty=false;
+function C(n,k){if(k<0||k>n)return 0;k=Math.min(k,n-k);let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+const pNone=(N,a,h)=>C(N-a,h)/C(N,h);
+const p1=(N,a,h)=>N<h||!a?(a?null:0):1-pNone(N,a,h);
+const p2=(N,a,h)=>N<h?null:Math.max(0,1-pNone(N,a,h)-a*C(N-a,h-1)/C(N,h));
+const pBoth=(N,a,b,h)=>N<h?null:Math.max(0,1-pNone(N,a,h)-pNone(N,b,h)+C(N-a-b,h)/C(N,h));
+const fmtP=p=>p==null?'–':(p*100).toFixed(1)+'%';
+const pRow=(label,sub,p,warn)=>`<div class="row"><div class="nm">${label} <span class="sub">${sub}</span></div><div class="v"><b>${fmtP(p)}</b></div><div class="track"><div style="width:${p==null?0:p*100}%;${warn?'background:var(--ve)':''}"></div></div></div>`;
+function deckFor(name){return decks.find(d=>d.name===name)}
+// a combo is linked to a saved deck by id (follows renames); older combos fall back to the deck name
+const comboDeck=c=>(c.deckId&&decks.find(d=>d.id===c.deckId))||deckFor(c.deck);
+const deckName=c=>{const d=comboDeck(c);return String(d?d.name:c.deck||'')};
+const starters=c=>String(c.starter||'').split(/[、,，]/).map(s=>s.trim()).filter(Boolean);
+function cardImg(d,name){if(!d)return '';for(const k of ['main','extra','side'])for(const x of (Array.isArray(d[k])?d[k]:[]))if(String(x.n||'').trim()===name&&okImg(x.img))return x.img;return ''}
+const combosOf=d=>combos.filter(c=>c.deckId?c.deckId===d.id:c.deck===d.name);
+function starterChance(c,h){const d=comboDeck(c);if(!d)return null;const m=cleanList(d.main),N=sum(m);const names=String(c.starter||'').split(/[、,，]/).map(s=>s.trim()).filter(Boolean);if(!names.length||N<h)return null;const a=m.filter(x=>names.includes(x.n.trim())).reduce((s,x)=>s+x.c,0);return a?p1(N,a,h):null}
+
+function loadDraft(){
+  const d=decks.find(x=>x.id===st.dk);draft=d?fromDoc(d):blank();dirty=false;renderLists();renderDeck();
+}
+function renderLists(){
+  $('#dName').value=draft.name;
+  $('#dLists').innerHTML=PARTS.map(([k,label])=>`<div class="part ${k}"><h3><span>${label}</span><span class="sub" id="pc-${k}"></span></h3>${draft[k].map((c,i)=>`<div class="crow${k==='main'?'':' nt'}"><div class="nmw">${okImg(c.img)?`<img class="th" src="${c.img}" alt="">`:''}<input class="cn" data-p="${k}" data-i="${i}" value="${esc(c.n)}" placeholder="カード名" aria-label="カード名" maxlength="80" list="allCards"></div><div class="step"><button type="button" data-dec data-p="${k}" data-i="${i}" aria-label="1枚減らす">−</button><b>${c.c}</b><button type="button" data-inc data-p="${k}" data-i="${i}" aria-label="1枚増やす">＋</button></div>${k==='main'?`<select class="ct" data-p="${k}" data-i="${i}" aria-label="タグ">${TAGS.map(t=>`<option value="${t[0]}"${t[0]===c.t?' selected':''}>${t[1]}</option>`).join('')}</select>`:''}<button type="button" class="x" data-rm data-p="${k}" data-i="${i}" aria-label="削除">×</button></div>`).join('')}<button type="button" class="addc" data-add="${k}">＋ カードを追加</button></div>`).join('');
+}
+function renderDeck(){
+  const sel=$('#dSel'),opts=[...decks].sort((a,b)=>String(a.name).localeCompare(String(b.name),'ja'));
+  sel.innerHTML=(st.dk==='new'?'<option value="new">（新しいデッキ）</option>':'')+opts.map(d=>`<option value="${esc(d.id)}">${esc(d.name||'名前なし')}</option>`).join('');
+  sel.value=st.dk||'';
+  const has=st.dk==='new'||decks.some(d=>d.id===st.dk);
+  $('#dEmpty').hidden=has;$('#dEd').hidden=!has;$('#dNew').hidden=!canWrite;
+  if(!has)return;
+  const cur=decks.find(d=>d.id===st.dk);
+  for(const id of ['dSave','dRevert'])$('#'+id).hidden=!canWrite;
+  $('#dSave').textContent=dirty?'保存（未保存の変更あり）':'保存';
+  $('#dDel').innerHTML=canWrite&&cur&&mine(cur)?delBtn('d',cur.id):'';
+  let ch='';
+  for(const [k,label,lo,hi] of PARTS){const n=sum(draft[k]);const bad=n<lo||n>hi;ch+=`<span class="cnt${bad?' bad':''}">${label.replace('デッキ','')} ${n}${k==='main'?'/40〜60':'/'+hi}</span>`;const e=$('#pc-'+k);if(e)e.textContent=n+'枚'}
+  $('#dCounts').innerHTML=ch;
+  const anyImg=PARTS.some(([k])=>draft[k].some(c=>okImg(c.img)));
+  $('#dVis').innerHTML=anyImg?PARTS.map(([k,l])=>{const a=draft[k].filter(c=>c.n.trim());if(!a.length)return '';return `<p class="vlabel">${l}</p><div class="vis">${a.flatMap(c=>Array.from({length:c.c},()=>okImg(c.img)?`<img src="${c.img}" alt="${esc(c.n)}" title="${esc(c.n)}">`:`<span title="${esc(c.n)}">${esc(c.n)}</span>`)).join('')}</div>`}).join(''):'';
+  // probabilities
+  const h=st.hand,m=draft.main.filter(c=>c.n.trim()),N=sum(m);
+  const cnt=t=>m.filter(c=>c.t===t).reduce((s,c)=>s+c.c,0);
+  if(N<h){$('#pTags').innerHTML='<div class="empty" style="padding:14px">メインデッキにカードを入れると計算されます。</div>';$('#pCards').innerHTML='';}
+  else{
+    const s=cnt('start'),hd=cnt('hand'),br=cnt('brick');
+    let html='';
+    if(s){html+=pRow('初動を1枚以上',`${s}枚`,p1(N,s,h));html+=pRow('初動を2枚以上',`${s}枚`,p2(N,s,h))}
+    if(hd)html+=pRow('手札誘発を1枚以上',`${hd}枚`,p1(N,hd,h));
+    if(s&&hd)html+=pRow('初動＋手札誘発',`両方引く`,pBoth(N,s,hd,h));
+    for(const [k,l] of [['ext','展開札'],['int','妨害']]){const a=cnt(k);if(a)html+=pRow(l+'を1枚以上',`${a}枚`,p1(N,a,h))}
+    if(br)html+=pRow('事故札を1枚以上',`${br}枚`,p1(N,br,h),true);
+    if(s)html+=pRow('初動が来ない（事故）',`${N-s}枚から`,pNone(N,s,h),true);
+    $('#pTags').innerHTML=html||'<div class="empty" style="padding:14px">カードに「初動」「手札誘発」などのタグを付けると、ここに確率が出ます。</div>';
+    const g={};for(const c of m){const k=c.n.trim();g[k]=(g[k]||0)+c.c}
+    $('#pCards').innerHTML=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([n,a])=>pRow(esc(n),`${a}枚`,p1(N,a,h))).join('');
+  }
+  const rel=cur?combosOf(cur):[];
+  const addB=canWrite&&cur?`<button type="button" data-addc="${esc(cur.id)}">＋ このデッキの展開ルートを追加</button>`:'';
+  $('#dCombos').innerHTML=!cur?'<div class="empty">デッキを保存すると、展開ルートを紐付けられます。</div>':rel.length?`<div class="clist">${rel.map(c=>{const t=tally(matches.filter(m=>m.combo===c.id));return `<details class="combo" style="padding:12px 16px"><summary><b>${esc(c.title)}</b>　<span class="hint">${(c.steps||[]).length}手順・初動を引く確率（${h}枚）：${fmtP(starterChance(c,h))}${t.n?`・勝率 ${t.p==null?'–':t.p+'%'}（${t.n}戦）`:''}</span></summary>
+    <div class="chips" style="margin-top:8px">${starters(c).map(s=>{const im=cardImg(cur,s);return `<span class="chip s">${im?`<img src="${im}" alt="">`:''}初動：${esc(s)}</span>`}).join('')}</div>
+    <ol class="chain">${(Array.isArray(c.steps)?c.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    ${c.endboard?`<div class="end">最終盤面：${esc(c.endboard)}</div>`:''}
+    ${canWrite?`<div class="acts"><button type="button" class="ghost" data-edit="${esc(c.id)}">編集</button></div>`:''}</details>`}).join('')}<div class="acts">${addB}<button type="button" class="ghost" data-goc>展開ルートタブで見る</button></div></div>`:`<div class="empty">このデッキの展開ルートはまだありません。${addB?'<br><br>'+addB:''}</div>`;
+}
+function deckText(){return PARTS.map(([k,l])=>{const a=draft[k].filter(c=>c.n.trim());return a.length?`#${l}\n`+a.map(c=>`${c.c} ${c.n.trim()}`).join('\n'):''}).filter(Boolean).join('\n\n')}
+function importText(t){
+  let part='main';
+  for(const raw of t.split('\n')){const line=raw.trim();if(!line)continue;
+    if(/^#/.test(line)){part=/エクストラ|extra|ex/i.test(line)?'extra':/サイド|side/i.test(line)?'side':'main';continue}
+    const mm=line.match(/^(\d+)\s*[x×枚]?\s+(.+)$/)||line.match(/^(.+?)\s*[x×]\s*(\d+)$/);
+    let n=line,c=1;if(mm){if(/^\d+$/.test(mm[1])){c=+mm[1];n=mm[2]}else{n=mm[1];c=+mm[2]}}
+    n=n.trim().slice(0,80);c=Math.max(1,Math.min(3,c));
+    const ex=draft[part].find(x=>x.n.trim()===n);if(ex)ex.c=Math.min(3,ex.c+c);else if(draft[part].length<60)draft[part].push({n,c,t:'other'});
+  }
+}
+function wireDeck(){
+  const L=$('#dLists');
+  L.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('cn')){draft[t.dataset.p][+t.dataset.i].n=t.value;dirty=true;renderDeck()}});
+  L.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('ct')){draft[t.dataset.p][+t.dataset.i].t=t.value;dirty=true;renderDeck()}});
+  L.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.add){draft[b.dataset.add].push({n:'',c:1,t:'other'});dirty=true;renderLists();renderDeck();const ins=L.querySelectorAll(`.cn[data-p="${b.dataset.add}"]`);ins[ins.length-1]?.focus();return}
+    const p=b.dataset.p,i=+b.dataset.i;if(!p)return;const c=draft[p][i];
+    if(b.hasAttribute('data-inc'))c.c=Math.min(3,c.c+1);else if(b.hasAttribute('data-dec'))c.c=Math.max(1,c.c-1);else if(b.hasAttribute('data-rm'))draft[p].splice(i,1);else return;
+    dirty=true;renderLists();renderDeck()});
+  $('#dName').addEventListener('input',e=>{draft.name=e.target.value;dirty=true;renderDeck()});
+  $('#dSel').addEventListener('change',e=>{st.dk=e.target.value;prefs.dk=st.dk;savePrefs();loadDraft()});
+  $('#dNew').addEventListener('click',()=>{st.dk='new';draft=blank();dirty=false;renderLists();renderDeck();$('#dName').focus()});
+  $('#dRevert').addEventListener('click',()=>{if(st.dk==='new'){st.dk=decks[0]?decks[0].id:'';}loadDraft();$('#dMsg').textContent='変更を取り消しました。'});
+  $('#dImport').addEventListener('click',()=>{const t=$('#dPaste').value;if(!t.trim())return;importText(t);$('#dPaste').value='';dirty=true;renderLists();renderDeck();$('#dMsg').textContent='リストに追加しました。タグを付けて保存してください。'});
+  $('#dCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(deckText());$('#dMsg').textContent='デッキリストをコピーしました。'}catch(e){$('#dMsg').textContent='コピーできませんでした。'}});
+  for(const r of document.querySelectorAll('#hSeg input'))r.addEventListener('change',e=>{st.hand=+e.target.value;renderDeck()});
+  $('#dSave').addEventListener('click',async e=>{
+    if(!db)return;const name=draft.name.trim();if(!name){$('#dMsg').textContent='デッキ名を入れてください。';$('#dName').focus();return}
+    let keepImg=true;
+    const clean=k=>draft[k].filter(c=>c.n.trim()).map(c=>{const o={n:c.n.trim(),c:c.c,t:c.t};if(keepImg&&okImg(c.img))o.img=c.img;return o});
+    const cur=decks.find(d=>d.id===st.dk);
+    const mk=()=>({name,format:'マスターデュエル',main:clean('main'),extra:clean('extra'),side:clean('side'),by:cur?cur.by||me:me,at:cur?cur.at||Date.now():Date.now(),edited:Date.now()});
+    let data=mk();if(JSON.stringify(data).length>230000){keepImg=false;data=mk()}
+    const b=e.currentTarget;b.disabled=true;
+    try{const col=myCol;data.kind='deck';if(cur)await col.doc(cur.id).set(data);else{const ref=await col.add(data);st.dk=ref.id;prefs.dk=st.dk;savePrefs()}dirty=false;
+      // link routes that were tied to this deck only by name, and keep linked routes' deck name current
+      const did=st.dk,oldName=cur?String(cur.name):name;
+      for(const c of combos.filter(c=>c.deckId===did?c.deck!==name:(!c.deckId&&(c.deck===oldName||c.deck===name)))){const{id,...rest}=c;try{await col.doc(id).set({...rest,deckId:did,deck:name})}catch(_){}}$('#dMsg').textContent=keepImg?'保存しました。':'保存しました（画像が多すぎるため、カード画像は保存していません）。';draft=fromDoc(data);renderLists();renderDeck()}catch(err){fail(err)}
+    b.disabled=false});
+}
+
+// ---------- Neuron deck image reader ----------
+const KINDS=[['main','メイン'],['extra','エクストラ'],['side','サイド']];
+let nr=null,sample=null;
+// card dictionary (cards.json beside this page): Japanese names + art fingerprints
+const DMODE=1,TH_OK=11,TH_GAP=5;
+let dict=null,dictP=null;
+const dictNote=t=>{const e=$('#dictMsg');if(e)e.textContent=t};
+function loadDict(){
+  if(dictP)return dictP;
+  dictP=(async()=>{
+    dictNote('カード辞書を読み込み中…');
+    const res=await fetch('cards.json');if(!res.ok)throw new Error('http '+res.status);
+    let buf;
+    if(res.body&&res.body.getReader){const rd=res.body.getReader(),parts=[];let got=0;
+      for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dictNote(`カード辞書を読み込み中… ${(got/1048576).toFixed(1)} MB`)}
+      buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}}
+    else buf=new Uint8Array(await res.arrayBuffer());
+    const j=JSON.parse(new TextDecoder().decode(buf));
+    const bin=atob(String(j.fp||''));const F=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)F[i]=bin.charCodeAt(i);
+    const n=Math.min(Array.isArray(j.idx)?j.idx.length:0,Math.floor(F.length/144));
+    const M=new Float32Array(n*3);for(let k=0;k<n;k++){const o=k*144;let a=0,b=0,c=0;for(let i=0;i<144;i+=3){a+=F[o+i];b+=F[o+i+1];c+=F[o+i+2]}M[k*3]=a/48;M[k*3+1]=b/48;M[k*3+2]=c/48}
+    dict={names:(Array.isArray(j.names)?j.names:[]).map(s=>String(s)),idx:j.idx,F,M,n};
+    const dl=$('#allCards');dl.innerHTML=[...new Set(dict.names)].sort((a,b)=>a.localeCompare(b,'ja')).map(s=>`<option value="${esc(s)}">`).join('');
+    dictNote(`カード辞書：${new Set(dict.names).size.toLocaleString()}枚`);return dict})();
+  dictP.catch(()=>{dictP=null;dictNote('カード辞書を読み込めませんでした。')});
+  return dictP;
+}
+function dictMatch(q){
+  const {F,M,n,idx,names}=dict;let q0=0,q1=0,q2=0;
+  if(DMODE){for(let i=0;i<144;i+=3){q0+=q[i];q1+=q[i+1];q2+=q[i+2]}q0/=48;q1/=48;q2/=48}
+  const best=[];
+  for(let k=0;k<n;k++){const o=k*144,a=DMODE?M[k*3]:0,b=DMODE?M[k*3+1]:0,c=DMODE?M[k*3+2]:0;let s=0;
+    for(let i=0;i<144;i+=3)s+=Math.abs(q[i]-q0-F[o+i]+a)+Math.abs(q[i+1]-q1-F[o+i+1]+b)+Math.abs(q[i+2]-q2-F[o+i+2]+c);
+    s/=144;if(best.length<10||s<best[best.length-1].d){best.push({k,d:s});best.sort((x,y)=>x.d-y.d);if(best.length>10)best.pop()}}
+  const out=[];for(const b of best){const nm=names[idx[b.k]];if(nm&&!out.some(x=>x.name===nm))out.push({name:nm,d:b.d});if(out.length>=3)break}
+  return out;
+}
+async function nrAutoName(){
+  try{await loadDict()}catch(e){return}
+  if(!nr)return;let auto=0,tot=0;
+  for(const s of nr.secs)for(const c of s.cards){tot++;if(!c.q)continue;const m=dictMatch(c.q);c.cands=m;
+    const sure=m.length&&m[0].d<TH_OK&&(m.length<2||m[1].d-m[0].d>TH_GAP);
+    if(sure&&(!c.name||c.ai||c.dict)){c.name=m[0].name;c.dict=true;c.ai=false;auto++}}
+  nrRender();
+  $('#nrMsg').textContent=`カード辞書で ${tot}種類中 ${auto}種類の名前を自動で入れました。`+(auto<tot?'残りは「候補」から選ぶか、手で入力してください。':'');
+}
+function nrDetect(img){
+  const W=img.naturalWidth,H=img.naturalHeight;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
+  const d=cx.getImageData(0,0,W,H).data,at=(x,y)=>(Math.round(y)*W+Math.round(x))*4;
+  // section header bars: light-cyan frame at the left edge
+  const hx=Math.max(1,Math.round(W*.002)),heads=[];let s=-1;
+  for(let y=0;y<=H;y++){let on=false;if(y<H){const i=at(hx,y);on=d[i]>120&&d[i+1]>185&&d[i+2]>195}if(on&&s<0)s=y;if(!on&&s>=0){if(y-s>=W*.015)heads.push([s,y]);s=-1}}
+  const px=W/10,py0=px*1.425;
+  const std=(x0,y0,w,h)=>{let n=0,m=0,m2=0;for(let y=y0+h*.15;y<y0+h*.85;y+=3)for(let x=x0+w*.15;x<x0+w*.85;x+=3){const i=at(x,y),l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n++;m+=l;m2+=l*l}m/=n;return Math.sqrt(Math.max(0,m2/n-m*m))};
+  const fp=(x0,y0,w,h)=>{const v=[],G=8;for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++){let r=0,g=0,b=0,n=0;const xa=x0+w*(.12+.76*gx/G),xb=x0+w*(.12+.76*(gx+1)/G),ya=y0+h*(.18+.45*gy/G),yb=y0+h*(.18+.45*(gy+1)/G);for(let y=ya;y<yb;y+=2)for(let x=xa;x<xb;x+=2){const i=at(x,y);r+=d[i];g+=d[i+1];b+=d[i+2];n++}v.push(r/n,g/n,b/n)}return v};
+  const dist=(a,b)=>{let t=0;for(let i=0;i<a.length;i++)t+=Math.abs(a[i]-b[i]);return t/a.length};
+  const secs=heads.slice(0,3).map(([a,top],k)=>{
+    const limit=k+1<heads.length?heads[k+1][0]:H;let nr,py;
+    if(k+1<heads.length){nr=Math.max(1,Math.round((limit-top)/py0));py=(limit-top)/nr}else{py=py0;nr=Math.floor((limit-top+py*.1)/py)}
+    const tiles=[];
+    for(let r=0;r<nr;r++){const y0=top+r*py;if(y0+py>H+2)break;let any=false;
+      for(let c=0;c<10;c++){const x0=c*px;if(std(x0,y0,px,py)>18){any=true;tiles.push({x:x0,y:y0,w:px,h:py,f:fp(x0,y0,px,py)})}}
+      if(!any)break}
+    const cards=[];
+    for(const t of tiles){let best=null,bd=1e9;for(const c of cards){const dd=dist(c.f,t.f);if(dd<bd){bd=dd;best=c}}
+      if(best&&bd<14){best.n++;best.rects.push(t)}else cards.push({f:t.f,n:1,rects:[t],name:''})}
+    // dictionary fingerprint: 8x6 box-averaged RGB over card window x .20-.80, y .24-.52 (card sits at +0.9%/+0.6% of pitch, 95.1% x 138.7% of pitch)
+    const dfp=(X,Y,CW,CH)=>{const o=new Uint8Array(144);let k=0;for(let gy=0;gy<6;gy++)for(let gx=0;gx<8;gx++){const xa=X+CW*(.2+.6*gx/8),xb=X+CW*(.2+.6*(gx+1)/8),ya=Y+CH*(.24+.28*gy/6),yb=Y+CH*(.24+.28*(gy+1)/6);let r=0,g=0,b=0,n=0;for(let y=Math.floor(ya);y<Math.ceil(yb);y++)for(let x=Math.floor(xa);x<Math.ceil(xb);x++){const i=(y*W+x)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++}o[k++]=Math.round(r/n);o[k++]=Math.round(g/n);o[k++]=Math.round(b/n)}return o};
+    for(const c of cards){const t=c.rects[0];c.q=dfp(t.x+px*.009,t.y+px*.006,px*.951,px*1.387)}
+    for(const c of cards){const t=c.rects[0];const tc=document.createElement('canvas');tc.width=60;tc.height=86;tc.getContext('2d').drawImage(cv,t.x+t.w*.03,t.y+t.h*.02,t.w*.94,t.h*.96,0,0,60,86);c.img=tc.toDataURL('image/jpeg',.72);delete c.f}
+    return {kind:KINDS[k][0],cards,total:tiles.length,rows:Math.ceil(tiles.length/10)}});
+  return {cv,W,H,secs};
+}
+function nrDraw(){
+  const src=nr.cv,c=$('#nrCv'),sc=Math.min(1,640/src.width);c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);
+  const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
+  const col={main:'#3cc3c6',extra:'#c48cff',side:'#ffb020'};
+  nr.secs.forEach(s=>{g.strokeStyle=col[s.kind];g.lineWidth=2;for(const cd of s.cards)for(const t of cd.rects)g.strokeRect(t.x*sc+2,t.y*sc+2,t.w*sc-4,t.h*sc-4)});
+}
+function nrRender(){
+  $('#nrPanel').hidden=!nr;if(!nr)return;
+  $('#nrSum').textContent=nr.secs.length?'検出：'+nr.secs.map(s=>`${(KINDS.find(k=>k[0]===s.kind)||KINDS[0])[1]} ${s.total}枚（${s.cards.length}種類）`).join('　')+'。カード名を入れて取り込んでください。':'';
+  $('#nrList').innerHTML=nr.secs.map((s,si)=>`<div class="nrsec"><h3><select data-sk="${si}" aria-label="このブロックの種類">${KINDS.map(k=>`<option value="${k[0]}"${k[0]===s.kind?' selected':''}>${k[1]}デッキ</option>`).join('')}</select><span>${s.total}枚</span></h3>${s.cards.map((c,ci)=>`<div class="nrc"><img src="${c.img}" alt=""><b>×${c.n}${c.n>3?' ⚠':''}</b><div><input data-si="${si}" data-ci="${ci}" value="${esc(c.name)}" placeholder="カード名（${si+1}-${ci+1}）" maxlength="80" aria-label="カード名" list="allCards">${c.dict?'<div class="okm">✓ 辞書で一致</div>':c.cands&&c.cands.length?`<div class="cands">候補：${c.cands.map(m=>`<button type="button" data-cand="${esc(m.name)}" data-si="${si}" data-ci="${ci}">${esc(m.name)}</button>`).join('')}</div>`:''}</div></div>`).join('')}</div>`).join('');
+  $('#nrAI').hidden=!sample;$('#nrNew').hidden=$('#nrAdd').hidden=!canWrite;
+  nrDraw();
+}
+function nrLoad(file){
+  if(!file||!/^image\//.test(file.type)){$('#nrMsg').textContent='画像ファイルを選んでください。';return}
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);
+    try{const r=nrDetect(img);
+      if(!r.secs.length||!r.secs[0].cards.length){nr=null;nrRender();$('#nrPanel').hidden=false;$('#nrList').innerHTML='';$('#nrSum').textContent='';$('#nrMsg').textContent='ニューロンのデッキ画像の形を見つけられませんでした。ニューロンの「画像で共有」で作った画像をそのまま使ってください。';return}
+      nr=r;$('#nrMsg').textContent='';nrRender();$('#nrPanel').scrollIntoView({behavior:'smooth',block:'start'});nrAutoName()}
+    catch(e){$('#nrMsg').textContent='画像を読み込めませんでした。'}};
+  img.onerror=()=>{URL.revokeObjectURL(url);$('#nrMsg').textContent='画像を開けませんでした。'};
+  img.src=url;
+}
+async function nrAI(){
+  if(!nr||!sample)return;const b=$('#nrAI');
+  const all=nr.secs.flatMap((s,si)=>s.cards.map((c,ci)=>({si,ci,t:c.rects[0]})));if(!all.length)return;
+  const tw=Math.round(all[0].t.w),th=Math.round(all[0].t.h),cols=8,lab=26,comp=document.createElement('canvas');
+  comp.width=cols*tw;comp.height=Math.ceil(all.length/cols)*(th+lab);
+  const g=comp.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,comp.width,comp.height);g.font='bold 20px sans-serif';g.textBaseline='top';
+  all.forEach((a,i)=>{const x=(i%cols)*tw,y=Math.floor(i/cols)*(th+lab);g.fillStyle='#000';g.fillText(String(i+1),x+4,y+3);g.drawImage(nr.cv,a.t.x,a.t.y,a.t.w,a.t.h,x,y+lab,tw,th)});
+  b.disabled=true;$('#nrMsg').textContent='Claudeがカード名を読み取っています…';
+  try{
+    const lim=sample.limits?await sample.limits():{images:true};if(lim&&lim.images===false)throw {code:'no_images'};
+    const blob=await new Promise(r=>comp.toBlob(r,'image/png'));
+    const prompt=`この画像は、遊戯王マスターデュエルのデッキ画像から切り出したカードを並べたものです。各カードの左上に番号があります。番号ごとに、そのカードの日本語の正式なカード名を答えてください。カード名の文字やイラストから判断し、自信がないときは name を空文字 "" にしてください。推測で作った名前は書かないでください。\n出力はJSON配列だけ：[{"no":1,"name":"..."}, ...]（全${all.length}枚）`;
+    const res=await sample(prompt,{images:[blob],modelTier:'complex'});
+    const m=String(res&&res.text||'').match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):[];let n=0;
+    for(const o of Array.isArray(arr)?arr:[]){const a=all[(parseInt(o&&o.no,10)||0)-1];const nm=String(o&&o.name||'').trim().slice(0,80);if(a&&nm){const c=nr.secs[a.si].cards[a.ci];if(!c.name||c.ai){c.name=nm;c.ai=true;n++}}}
+    nrRender();$('#nrMsg').textContent=n?`${all.length}種類中 ${n}種類の名前を入れました。読み間違いがあるかもしれないので確認してください。`:'カード名を読み取れませんでした。手で入力してください。';
+  }catch(e){$('#nrMsg').textContent=e&&e.code==='rate_limited'?'混み合っています。少し待ってからもう一度お試しください。':e&&e.code==='not_granted'?'Claudeの読み取りが許可されていません。手で入力してください。':'読み取りに失敗しました。手で入力してください。'}
+  b.disabled=false;
+}
+function nrImport(asNew){
+  if(!nr)return;
+  if(asNew||!(st.dk==='new'||decks.some(d=>d.id===st.dk))){st.dk='new';draft=blank()}
+  let over=false,k0=0;
+  for(const s of nr.secs){const part=s.kind;for(const c of s.cards){k0++;const n=(c.name||'').trim()||`未入力カード${k0}`;if(c.n>3)over=true;
+    const ex=draft[part].find(x=>x.n.trim()===n);if(ex){ex.c=Math.min(3,ex.c+c.n);if(!ex.img)ex.img=c.img}else if(draft[part].length<60)draft[part].push({n,c:Math.min(3,c.n),t:'other',img:c.img})}}
+  dirty=true;nr=null;nrRender();renderLists();renderDeck();
+  $('#dMsg').textContent=(over?'4枚以上に見えたカードは3枚にしました。':'')+'取り込みました。初動などのタグを付けて「保存」してください。';
+  $('#dEd').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function wireNeuron(){
+  const dz=$('#nrDrop'),fi=$('#nrFile');
+  dz.addEventListener('click',()=>fi.click());
+  dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
+  fi.addEventListener('change',()=>{nrLoad(fi.files[0]);fi.value=''});
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');nrLoad(e.dataTransfer.files[0])});
+  document.addEventListener('paste',e=>{if(st.tab!=='deck')return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();nrLoad(it.getAsFile())}});
+  $('#nrList').addEventListener('input',e=>{const t=e.target;if(t.dataset.si!=null&&t.tagName==='INPUT'){const c=nr.secs[+t.dataset.si].cards[+t.dataset.ci];c.name=t.value;c.ai=false;c.dict=false}});
+  $('#nrList').addEventListener('click',e=>{const b=e.target.closest('button[data-cand]');if(!b)return;const c=nr.secs[+b.dataset.si].cards[+b.dataset.ci];c.name=b.dataset.cand;c.ai=false;c.dict=false;c.picked=true;nrRender()});
+  document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('.cn,#nrList input'))loadDict().catch(()=>{})});
+  $('#nrList').addEventListener('change',e=>{const t=e.target;if(t.dataset.sk!=null){nr.secs[+t.dataset.sk].kind=t.value;nrRender()}});
+  $('#nrAI').addEventListener('click',nrAI);
+  $('#nrNew').addEventListener('click',()=>nrImport(true));
+  $('#nrAdd').addEventListener('click',()=>nrImport(false));
+  $('#nrClose').addEventListener('click',()=>{nr=null;nrRender()});
+}
+
+function render(){
+  $('#decks').innerHTML=deckList().map(d=>`<option value="${esc(d)}">`).join('');
+  renderStats();renderDeck();renderCombos();renderRecord();fillNames();
+}
+
+function fail(e){
+  if(e&&e.code==='permission-denied')note('保存する権限がありません。ログインし直してください。');
+  else if(e&&e.code==='resource-exhausted')note('今日の保存できる回数の上限に達しました。明日もう一度お試しください。');
+  else if(e&&e.code==='invalid-argument')note('記録が大きすぎて保存できませんでした。');
+  else note('保存できませんでした。少し待ってからもう一度お試しください。');
+}
+
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.del){st.del=b.dataset.del+b.dataset.id;render();return}
+  if(b.hasAttribute('data-delno')){st.del=null;render();return}
+  if(b.dataset.delok&&db){b.disabled=true;const k=b.dataset.delok;try{await myCol.doc(b.dataset.id).delete();if(k==='d'){st.dk='';dirty=false}}catch(e){fail(e)}st.del=null;render();return}
+  if(b.hasAttribute('data-goc')){st.cdeck=draft.name.trim();location.hash='combos';renderCombos();return}
+  if(b.dataset.edit){const c=combos.find(x=>x.id===b.dataset.edit);if(!c)return;st.edit=c.id;const f=$('#comboForm');
+    const cd=comboDeck(c);cfSetDeck(cd?cd.id:'__name',c.deck||'');f.title.value=c.title||'';f.starter.value=c.starter||'';f.steps.value=(c.steps||[]).join('\n');f.endboard.value=c.endboard||'';f.interrupts.value=c.interrupts??'';f.memo.value=c.memo||'';
+    if(location.hash!=='#combos')location.hash='combos';
+    $('#cfTitle').textContent='展開ルートを編集';f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});f.title.focus()}
+  if(b.dataset.addc){const d=decks.find(x=>x.id===b.dataset.addc);if(d)st.cdeck=d.name;location.hash='combos';renderCombos();openNewCombo(b.dataset.addc);return}
+  if(b.dataset.card!=null){cfInsert(b.dataset.card);return}
+});
+// ---- combo form: deck link + card palette ----
+let cfField='steps';
+function cfSetDeck(id,name){
+  const sel=$('#cfDeck'),f=$('#comboForm');
+  const opts=[...decks].sort((a,b)=>String(a.name).localeCompare(String(b.name),'ja'));
+  sel.innerHTML=opts.map(d=>`<option value="${esc(d.id)}">${esc(d.name||'名前なし')}</option>`).join('')+'<option value="__name">デッキタブに未登録（名前で指定）</option>';
+  sel.value=opts.some(d=>d.id===id)?id:(id==='__name'||!opts.length?'__name':opts[0].id);
+  f.deck.value=name||'';cfDeckChanged();
+}
+function cfDeckChanged(){
+  const f=$('#comboForm'),v=$('#cfDeck').value,d=decks.find(x=>x.id===v);
+  $('#cfDeckName').hidden=!!d;f.deck.required=!d;
+  if(!d){$('#cfPal').hidden=true;return}
+  const seen=new Set(),cards=[];
+  for(const k of ['main','extra'])for(const x of cleanList(d[k])){const n=x.n.trim();if(n&&!seen.has(n)){seen.add(n);cards.push({n,img:x.img})}}
+  $('#cfPal').hidden=!cards.length;cfPaint(cards);
+}
+function cfPaint(cards){
+  const on=new Set(String($('#comboForm').starter.value).split(/[、,，]/).map(s=>s.trim()).filter(Boolean));
+  cards=cards||[...$('#cfCards').querySelectorAll('button')].map(b=>({n:b.dataset.card,img:b.dataset.img}));
+  $('#cfCards').innerHTML=cards.map(c=>`<button type="button" data-card="${esc(c.n)}"${c.img?` data-img="${c.img}"`:''} class="${c.img?'':'nt'}${on.has(c.n)?' on':''}">${c.img?`<img src="${c.img}" alt="">`:''}${esc(c.n)}</button>`).join('');
+}
+function cfInsert(n){
+  const f=$('#comboForm');
+  if(cfField==='starter'){const a=String(f.starter.value).split(/[、,，]/).map(s=>s.trim()).filter(Boolean);const i=a.indexOf(n);if(i>=0)a.splice(i,1);else a.push(n);f.starter.value=a.join('、');cfPaint();return}
+  const el=f[cfField]||f.steps,s=el.selectionStart??el.value.length,e=el.selectionEnd??s;
+  el.value=el.value.slice(0,s)+n+el.value.slice(e);const p=s+n.length;el.focus();try{el.setSelectionRange(p,p)}catch(_){}
+}
+for(const k of ['starter','steps','endboard'])$('#comboForm')[k].addEventListener('focus',()=>{cfField=k});
+$('#comboForm').starter.addEventListener('input',()=>cfPaint());
+$('#cfDeck').addEventListener('change',cfDeckChanged);
+$('#cfCards').addEventListener('mousedown',e=>e.preventDefault());
+function openNewCombo(id){const f=$('#comboForm');f.reset();st.edit=null;cfField='steps';
+  const d=id?decks.find(x=>x.id===id):decks.find(x=>x.name===st.cdeck);
+  cfSetDeck(d?d.id:'',d?'':st.cdeck);$('#cfTitle').textContent='展開ルートを追加';f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});f.title.focus()}
+$('#newCombo').addEventListener('click',()=>openNewCombo(''));
+$('#cfCancel').addEventListener('click',()=>{$('#comboForm').hidden=true;st.edit=null});
+$('#comboForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(!db)return;const f=ev.target,btn=f.querySelector('[type=submit]');
+  const n=f.interrupts.value===''?null:Math.max(0,Math.min(20,parseInt(f.interrupts.value,10)||0));
+  const old=st.edit?combos.find(c=>c.id===st.edit):null;
+  const ld=decks.find(x=>x.id===f.deckId.value);
+  if(!ld&&!f.deck.value.trim()){f.deck.focus();return}
+  const data={deck:ld?String(ld.name):f.deck.value.trim(),deckId:ld?ld.id:'',title:f.title.value.trim(),starter:f.starter.value.trim(),steps:f.steps.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,60),endboard:f.endboard.value.trim(),interrupts:n,memo:f.memo.value.trim(),by:old?old.by||me:me,at:old?old.at||Date.now():Date.now(),edited:Date.now()};
+  btn.disabled=true;
+  data.kind='combo';try{const col=myCol;await (st.edit?col.doc(st.edit).set(data):col.add(data));f.hidden=true;st.edit=null;note('')}catch(e){fail(e)}
+  btn.disabled=false;
+});
+$('#matchForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(!db)return;const f=ev.target,btn=f.querySelector('[type=submit]');
+  const md=MODES[f.mode.value]?f.mode.value:'free';
+  const data={deck:f.deck.value.trim(),opp:f.opp.value.trim(),turn:f.turn.value,res:f.res.value,mode:md,combo:f.combo.value,date:f.date.value||today(),memo:f.memo.value.trim(),by:me,at:Date.now()};
+  if(md==='rank'){data.rank=f.rank.value;data.tier=parseInt(f.tier.value,10)||5}
+  if(md==='rate'){data.rating=Math.round(parseFloat(f.rating.value)*100)/100;if(!isFinite(data.rating)){f.rating.focus();return}prefs.rating=data.rating}
+  prefs.deck=data.deck;savePrefs();
+  btn.disabled=true;
+  data.kind='match';try{await myCol.add(data);f.opp.value='';f.memo.value='';$('#mDone').textContent=`記録しました：${data.deck} vs ${data.opp}（${modeLabel(data)}・${data.res==='W'?'勝ち':data.res==='L'?'負け':'引き分け'}）`;note('')}catch(e){fail(e)}
+  btn.disabled=false;
+});
+$('#matchForm').deck.addEventListener('input',renderRecord);
+$('#fDeck').addEventListener('change',e=>{st.deck=e.target.value;try{localStorage.setItem('dn-deck',st.deck)}catch(_){}renderStats();fillNames()});
+$('#cDeck').addEventListener('change',e=>{st.cdeck=e.target.value;renderCombos();fillNames()});
+$('#cQ').addEventListener('input',e=>{st.q=e.target.value;renderCombos();fillNames()});
+window.addEventListener('hashchange',route);
+initForm();wireDeck();wireNeuron();route();renderLists();render();
+
+// ---------- backup: export / import ----------
+const KIND_OK=['combo','match','deck'];
+$('#bkOut').addEventListener('click',()=>{
+  const items=[...combos,...matches,...decks];
+  if(!items.length){$('#bkMsg').textContent='書き出す記録がありません。';return}
+  const blob=new Blob([JSON.stringify({app:'duel-notes',v:1,exported:new Date().toISOString(),items})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`duel-notes-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  $('#bkMsg').textContent=`${items.length}件の記録を書き出しました。`;
+});
+$('#bkIn').addEventListener('click',()=>{if(!myCol){$('#bkMsg').textContent='読み込むにはログインしてください。';return}$('#bkFile').click()});
+$('#bkFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file||!myCol)return;
+  await bkImport(await file.text());
+});
+$('#bkPaste').addEventListener('click',async()=>{
+  if(!myCol){$('#bkMsg').textContent='読み込むにはログインしてください。';return}
+  const t=$('#bkText').value.trim();if(!t){$('#bkText').focus();return}
+  if(await bkImport(t))$('#bkText').value='';
+});
+async function bkImport(text){
+  let items;
+  try{const j=JSON.parse(text);items=Array.isArray(j)?j:j&&Array.isArray(j.items)?j.items:null}catch(_){items=null}
+  if(!items){$('#bkMsg').textContent='読み込めませんでした。ノートから書き出した（コピーした）記録をそのまま使ってください。';return false}
+  const ok=items.filter(x=>x&&typeof x==='object'&&KIND_OK.includes(x.kind)&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(x.id));
+  if(!ok.length){$('#bkMsg').textContent='読み込める記録が見つかりませんでした。';return false}
+  $('#bkMsg').textContent=`${ok.length}件を読み込み中…`;
+  let n=0,bad=0;
+  try{
+    for(let i=0;i<ok.length;i+=200){const batch=db.batch();
+      for(const x of ok.slice(i,i+200)){const{id,...rest}=x;const data=JSON.parse(JSON.stringify({...rest,by:me}));if(JSON.stringify(data).length>900000){bad++;continue}batch.set(myCol.doc(id),data);n++}
+      await batch.commit()}
+    $('#bkMsg').textContent=`${n}件の記録を読み込みました。`+(bad?`（大きすぎる${bad}件は読み込めませんでした）`:'');return true
+  }catch(err){$('#bkMsg').textContent='読み込みの途中で失敗しました。もう一度お試しください（同じ記録は重複しません）。';return false}
+}
+
+(async()=>{
+  const cfg=window.FIREBASE_CONFIG;
+  const acct=$('#acct');
+  if(!window.firebase||!cfg||!cfg.apiKey){canWrite=false;note('このサイトはまだ設定が済んでいません（firebase-config.js）。');render();return}
+  firebase.initializeApp(cfg);
+  const auth=firebase.auth(),fs=firebase.firestore();
+  let unsub=null,timer=null;
+  const paintAcct=u=>{acct.innerHTML=u?`<span title="${esc(u.email||'')}">${esc(u.displayName||u.email||'ログイン中')}</span><button type="button" class="ghost" id="signOut">ログアウト</button>`:`<button type="button" id="signIn">Googleでログイン</button>`};
+  acct.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='signOut'){await auth.signOut();return}
+    if(b.id!=='signIn')return;
+    const p=new firebase.auth.GoogleAuthProvider();
+    try{await auth.signInWithPopup(p)}
+    catch(err){const c=err&&err.code||'';
+      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await auth.signInWithRedirect(p)}catch(_){note('ログインできませんでした。もう一度お試しください。')}return}
+      note(c==='auth/unauthorized-domain'?'このサイトのアドレスがFirebaseに登録されていません（承認済みドメイン）。':'ログインできませんでした。もう一度お試しください。')}});
+  auth.getRedirectResult().catch(()=>{});
+  auth.onAuthStateChanged(u=>{
+    if(unsub){unsub();unsub=null}clearTimeout(timer);
+    paintAcct(u);combos=[];matches=[];decks=[];st.del=null;st.edit=null;$('#comboForm').hidden=true;
+    if(!u){db=null;myCol=null;me=null;canWrite=false;st.dk='';loadDraft();
+      note('右上の「Googleでログイン」からログインすると、記録を保存できます。記録は自分だけが見られます。');render();return}
+    me=u.uid;db=fs;isAdmin=true;canWrite=true;
+    // every person's records live under their own uid: the security rules let only that person read or write them
+    myCol=fs.collection('users').doc(me).collection('items');
+    note('読み込み中…');
+    timer=setTimeout(()=>note('データにまだ接続できません。通信環境を確認してください。'),10000);
+    unsub=myCol.onSnapshot(s=>{const all=s.docs.map(d=>({...d.data(),id:d.id}));
+      combos=all.filter(x=>x.kind==='combo');matches=all.filter(x=>x.kind==='match');decks=all.filter(x=>x.kind==='deck');
+      loaded.c=loaded.m=loaded.d=true;
+      if(!dirty&&st.dk!=='new'){if(!decks.some(d=>d.id===st.dk))st.dk=decks.some(d=>d.id===prefs.dk)?prefs.dk:(decks[0]?decks[0].id:'');loadDraft()}
+      clearTimeout(timer);note('');
+      render()},e=>{clearTimeout(timer);note(e&&e.code==='permission-denied'?'記録を読み込む権限がありません。ログインし直してください。':'データの読み込みが止まりました。ページを開き直してください。')});
+  });
+})();
+}
+</script>
+</body>
+</html>

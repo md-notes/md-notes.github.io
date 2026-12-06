@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 記録は users/<自分のID>/items の下だけ。本人以外は読むことも書くこともできない。
+    match /users/{uid}/items/{itemId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.kind in ['combo', 'match', 'deck'];
+    }
+    // それ以外の場所はすべて禁止
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
