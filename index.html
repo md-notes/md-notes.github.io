@@ -149,7 +149,7 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 #shView{border:2px solid var(--vi2)}
 .shhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:start;margin-bottom:12px}
 .shc{font:400 clamp(32px,6vw,48px)/1.1 "Dela Gothic One",sans-serif;letter-spacing:.12em;color:var(--vi2);margin:6px 0 10px;overflow-wrap:anywhere}
-#shOut a{color:var(--vi2);overflow-wrap:anywhere}
+#shOut a,#cShOut a{color:var(--vi2);overflow-wrap:anywhere}
 .flw{border:1px solid #2c2440;border-radius:12px;overflow:hidden;background:#14101f;color:#eee9f7}
 .flbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1px solid #2c2440;background:#1b1529}
 .flbar button{min-height:36px;padding:0 12px;font-size:13px}
@@ -235,7 +235,7 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
     <div class="bar">
       <label>使用デッキで絞り込む<select id="fDeck"></select></label>
       <div><div class="hint" style="font-weight:700;margin-bottom:4px">対戦モード</div>
-        <div class="seg" id="fMode"><label><input type="radio" name="fm" value="" checked>すべて</label><label><input type="radio" name="fm" value="rank">ランク戦</label><label><input type="radio" name="fm" value="rate">レート戦</label><label><input type="radio" name="fm" value="free">その他</label></div></div>
+        <div class="seg" id="fMode"><label><input type="radio" name="fm" value="" checked>すべて</label><label><input type="radio" name="fm" value="rank">ランク戦</label><label><input type="radio" name="fm" value="rate">レート戦</label><label><input type="radio" name="fm" value="dc">DC</label><label><input type="radio" name="fm" value="free">その他</label></div></div>
     </div>
     <div class="hero">
       <div class="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="14"/><circle class="fg" id="ring" cx="60" cy="60" r="50" fill="none" stroke="var(--te)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
@@ -245,12 +245,16 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
         <div class="streak" id="streak" aria-label="直近の結果"></div>
       </div>
     </div>
-    <div id="modeBox"><h2>ランク戦・レート戦の比較</h2><div class="rows" id="modeRows"></div></div>
+    <div id="modeBox"><h2>対戦モード別の勝率</h2><div class="rows" id="modeRows"></div></div>
     <div id="rankBox"><h2>ランク別の勝率</h2><div class="rows" id="rankRows"></div></div>
     <div id="rateBox"><h2>レートの推移</h2>
       <div class="fig" id="rateFig" style="min-height:240px"><svg id="rateSvg" role="img" aria-label="レートの推移"></svg></div>
       <div class="empty" id="rateEmpty" hidden>レート戦の記録がまだありません。記録するときに「レート戦」を選んでレートを入れてください。</div>
       <h2>レート帯別の勝率</h2><div class="rows" id="rateRows"></div></div>
+    <div id="dcBox"><h2>DC（デュエリストカップ）</h2>
+      <div class="fig" id="dcFig" style="min-height:220px"><svg id="dcSvg" role="img" aria-label="DCポイントの推移"></svg></div>
+      <div class="empty" id="dcEmpty" hidden>DCポイントの記録がまだありません。記録するときに「DC」を選んでポイントを入れると、推移のグラフが出ます。</div>
+      <h2>DCの段階別の勝率</h2><div class="rows" id="dcRows"></div></div>
     <h2>相手デッキ別の勝率</h2>
     <div class="rows" id="vsRows"></div>
     <h2>使用デッキ別の勝率</h2>
@@ -328,6 +332,7 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
       <label style="flex:1 1 200px">検索（カード名・ルート名）<input id="cQ" type="search" placeholder="例：初動の名前"></label>
       <button id="newCombo" type="button">＋ ルートを追加</button>
     </div>
+    <div class="box shOutBox" id="cShOut" hidden></div>
     <form class="panel" id="comboForm" hidden>
       <h2 style="margin:0" id="cfTitle">展開ルートを追加</h2>
       <div class="two">
@@ -363,13 +368,17 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
           <div class="seg"><label><input type="radio" name="res" value="W" checked>勝ち</label><label><input type="radio" name="res" value="L">負け</label><label><input type="radio" name="res" value="D">引き分け</label></div></div>
       </div>
       <div><div class="hint" style="font-weight:700;margin-bottom:4px">対戦モード</div>
-        <div class="seg"><label><input type="radio" name="mode" value="rank" checked>ランク戦</label><label><input type="radio" name="mode" value="rate">レート戦</label><label><input type="radio" name="mode" value="free">その他（フリー・イベント）</label></div></div>
+        <div class="seg"><label><input type="radio" name="mode" value="rank" checked>ランク戦</label><label><input type="radio" name="mode" value="rate">レート戦</label><label><input type="radio" name="mode" value="dc">DC</label><label><input type="radio" name="mode" value="free">その他（フリー・イベント）</label></div></div>
       <div class="two" id="rankIn">
         <label>ランク<select name="rank"></select></label>
         <label>段階<select name="tier"><option value="5">V</option><option value="4">IV</option><option value="3">III</option><option value="2">II</option><option value="1">I</option></select></label>
       </div>
       <div class="two" id="rateIn" hidden>
         <label>対戦後のレート<input name="rating" type="number" min="0" max="9999" step="0.01" inputmode="decimal" placeholder="例：1520"></label>
+      </div>
+      <div class="two" id="dcIn" hidden>
+        <label>段階<select name="dcStage"><option value="1">1st Stage</option><option value="2">2nd Stage</option></select></label>
+        <label>対戦後のDCポイント（任意）<input name="dcp" type="number" min="0" max="999999" step="1" inputmode="numeric" placeholder="例：12000"></label>
       </div>
       <div class="two">
         <label>使った展開ルート（任意）<select name="combo" id="mCombo"></select></label>
@@ -404,9 +413,12 @@ const tally=a=>{let W=0,L=0,D=0;for(const m of a){if(m.res==='W')W++;else if(m.r
 const mine=x=>isAdmin||(me&&x.by===me);
 const RANKS=['ルーキー','ブロンズ','シルバー','ゴールド','プラチナ','ダイヤ','マスター'];
 const ROMAN=['','I','II','III','IV','V'];
-const MODES={rank:'ランク戦',rate:'レート戦',free:'その他'};
+const MODES={rank:'ランク戦',rate:'レート戦',dc:'DC',free:'その他'};
 const modeOf=m=>MODES[m.mode]?m.mode:'free';
-const modeLabel=m=>{const k=modeOf(m);if(k==='rank')return `${m.rank||''}${ROMAN[m.tier]?' '+ROMAN[m.tier]:''}`;if(k==='rate')return m.rating!=null&&m.rating!==''?`レート ${m.rating}`:'レート戦';return 'その他'};
+const hasNum=v=>v!=null&&v!==''&&isFinite(+v);
+const modeLabel=m=>{const k=modeOf(m);if(k==='rank')return `${m.rank||''}${ROMAN[m.tier]?' '+ROMAN[m.tier]:''}`;if(k==='rate')return hasNum(m.rating)?`レート ${m.rating}`:'レート戦';
+  if(k==='dc')return `DC${m.dcStage===2?' 2nd':m.dcStage===1?' 1st':''}${hasNum(m.dcp)?' '+m.dcp+'pt':''}`;return 'その他'};
+let dcSeries=[];
 const byTime=(x,y)=>String(x.date).localeCompare(String(y.date))||(x.at||0)-(y.at||0);
 let rateSeries=[];
 let prefs={};try{prefs=JSON.parse(localStorage.getItem('dn-prefs')||'{}')||{}}catch(e){}
@@ -438,21 +450,29 @@ function renderStats(){
   $('#modeRows').innerHTML=barRows(Object.keys(MODES).map(k=>[MODES[k],tally(byDeck.filter(m=>modeOf(m)===k))]).filter(([,v])=>v.n));
   // rank
   const rk=a.filter(m=>modeOf(m)==='rank');
-  $('#rankBox').hidden=st.mode==='rate'||st.mode==='free';
+  $('#rankBox').hidden=!!st.mode&&st.mode!=='rank';
   const rg={};for(const m of rk){const k=String(m.rank||'不明');(rg[k]=rg[k]||[]).push(m)}
   const rIdx=k=>{const i=RANKS.indexOf(k);return i<0?99:i};
   $('#rankRows').innerHTML=rk.length?barRows(Object.entries(rg).sort((x,y)=>rIdx(y[0])-rIdx(x[0])).map(([k,v])=>[k,tally(v)])):'<div class="empty">ランク戦の記録がまだありません。</div>';
   // rate
   const rt=a.filter(m=>modeOf(m)==='rate'&&m.rating!==''&&m.rating!=null&&isFinite(+m.rating));
-  $('#rateBox').hidden=st.mode==='rank'||st.mode==='free';
+  $('#rateBox').hidden=!!st.mode&&st.mode!=='rate';
   rateSeries=[...rt].sort(byTime).slice(-200);
   $('#rateFig').hidden=!rateSeries.length;$('#rateEmpty').hidden=!!rateSeries.length;drawRate();
   const bg={};for(const m of rt){const k=Math.floor(+m.rating/100)*100;(bg[k]=bg[k]||[]).push(m)}
   $('#rateRows').innerHTML=rt.length?barRows(Object.entries(bg).sort((x,y)=>y[0]-x[0]).map(([k,v])=>[k+'台',tally(v)])):'<div class="empty">レート戦の記録がまだありません。</div>';
+  // DC (Duelist Cup): shown when filtered to DC, or on 「すべて」 once there is a DC record
+  const dcm=a.filter(m=>modeOf(m)==='dc');
+  $('#dcBox').hidden=st.mode?st.mode!=='dc':!dcm.length;
+  dcSeries=dcm.filter(m=>hasNum(m.dcp)).sort(byTime).slice(-200);
+  $('#dcFig').hidden=!dcSeries.length;$('#dcEmpty').hidden=!!dcSeries.length;drawRate();
+  const sg={};for(const m of dcm){const k=m.dcStage===2?'2nd Stage':m.dcStage===1?'1st Stage':'段階なし';(sg[k]=sg[k]||[]).push(m)}
+  $('#dcRows').innerHTML=dcm.length?barRows(Object.entries(sg).sort((x,y)=>y[0].localeCompare(x[0])).map(([k,v])=>[k,tally(v)])):'<div class="empty">DCの記録がまだありません。</div>';
   $('#wr').textContent=t.p==null?'–':t.p+'%';
   $('#ring').setAttribute('stroke-dasharray',`${(t.p||0)*3.1416} 400`);$('#ring').style.opacity=t.p?1:0;
   const fig=(v,l)=>`<div class="fig1"><b>${v}</b><span>${l}</span></div>`;
-  $('#figs').innerHTML=fig(t.n+'戦',`${t.W}勝 ${t.L}敗${t.D?' '+t.D+'分':''}`)+fig(f.p==null?'–':f.p+'%',`先攻の勝率（${f.n}戦）`)+fig(b.p==null?'–':b.p+'%',`後攻の勝率（${b.n}戦）`)+(rateSeries.length?fig(esc(rateSeries[rateSeries.length-1].rating),'最新のレート')+fig(esc(Math.max(...rateSeries.map(m=>+m.rating))),'最高レート'):'');
+  $('#figs').innerHTML=fig(t.n+'戦',`${t.W}勝 ${t.L}敗${t.D?' '+t.D+'分':''}`)+fig(f.p==null?'–':f.p+'%',`先攻の勝率（${f.n}戦）`)+fig(b.p==null?'–':b.p+'%',`後攻の勝率（${b.n}戦）`)+(rateSeries.length&&st.mode!=='dc'?fig(esc(rateSeries[rateSeries.length-1].rating),'最新のレート')+fig(esc(Math.max(...rateSeries.map(m=>+m.rating))),'最高レート'):'')
+    +(dcSeries.length&&(st.mode==='dc'||!rateSeries.length)?fig(esc(dcSeries[dcSeries.length-1].dcp)+'pt','最新のDCポイント')+fig(esc(Math.max(...dcSeries.map(m=>+m.dcp)))+'pt','最高DCポイント'):'');
   const recent=[...a].sort(byDate).slice(0,20);
   $('#streak').innerHTML=recent.length?'<span class="hint" style="width:100%">直近の結果（左が新しい）</span>'+recent.map(m=>`<i class="${esc(m.res)}" title="${esc(m.opp)}">${m.res==='W'?'勝':m.res==='L'?'負':'分'}</i>`).join(''):'';
   $('#vsRows').innerHTML=barRows(group(a,'opp'));
@@ -460,17 +480,18 @@ function renderStats(){
   const cname=id=>{const c=combos.find(c=>c.id===id);return c?c.title:''};
   $('#hist').innerHTML=recent.length?`<table class="stack"><thead><tr><th>日付</th><th>自分</th><th>相手</th><th>先後</th><th>モード</th><th>結果</th><th>ルート</th><th>メモ</th><th></th></tr></thead><tbody>${[...a].sort(byDate).slice(0,100).map(m=>`<tr><td style="white-space:nowrap">${esc(m.date)}</td><td>${esc(m.deck)}</td><td>${esc(m.opp)}</td><td>${esc(m.turn)}攻</td><td class="mtag">${esc(modeLabel(m))}</td><td class="res ${esc(m.res)}">${m.res==='W'?'勝ち':m.res==='L'?'負け':'引分'}</td><td>${esc(cname(m.combo))}</td><td>${esc(m.memo)}</td><td>${canWrite&&mine(m)?delBtn('m',m.id):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">まだ対戦記録がありません。</div>';
 }
-function drawRate(){
-  const s=$('#rateSvg'),W=s.clientWidth,H=s.clientHeight,n=rateSeries.length;
+function drawRate(){drawLine($('#rateSvg'),rateSeries,'rating');drawLine($('#dcSvg'),dcSeries,'dcp')}
+function drawLine(s,ser,key){
+  const W=s.clientWidth,H=s.clientHeight,n=ser.length,rateSeries=ser;
   if(!n||!W||!H){s.innerHTML='';return}
-  const vs=rateSeries.map(m=>+m.rating);let lo=Math.min(...vs),hi=Math.max(...vs);
+  const vs=rateSeries.map(m=>+m[key]);let lo=Math.min(...vs),hi=Math.max(...vs);
   if(hi-lo<40){const c=(hi+lo)/2;lo=c-20;hi=c+20}
   const pl=W<520?40:52,pr=14,pt=16,pb=W<520?14:30;
   const x=i=>pl+(n<2?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
   const ticks=[lo,(lo+hi)/2,hi].map(v=>Math.round(v));
   let g=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
-  g+=`<polyline fill="none" stroke="var(--vi2)" stroke-width="2.5" stroke-linejoin="round" points="${rateSeries.map((m,i)=>x(i)+','+y(+m.rating)).join(' ')}"/>`;
-  if(n<=80)g+=rateSeries.map((m,i)=>`<circle cx="${x(i)}" cy="${y(+m.rating)}" r="4" fill="${m.res==='W'?'var(--te)':m.res==='L'?'var(--ve)':'var(--mut)'}"><title>${esc(m.date)} ${esc(m.rating)}</title></circle>`).join('');
+  g+=`<polyline fill="none" stroke="var(--vi2)" stroke-width="2.5" stroke-linejoin="round" points="${rateSeries.map((m,i)=>x(i)+','+y(+m[key])).join(' ')}"/>`;
+  if(n<=80)g+=rateSeries.map((m,i)=>`<circle cx="${x(i)}" cy="${y(+m[key])}" r="4" fill="${m.res==='W'?'var(--te)':m.res==='L'?'var(--ve)':'var(--mut)'}"><title>${esc(m.date)} ${esc(m[key])}</title></circle>`).join('');
   if(W>=520)g+=`<text x="${pl}" y="${H-8}">${esc(rateSeries[0].date)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end">${esc(rateSeries[n-1].date)}</text>`;
   s.innerHTML=g;
 }
@@ -493,7 +514,7 @@ function renderCombos(){
     ${c.memo?`<div class="hint">⚠ ${esc(c.memo)}</div>`:''}
     ${(()=>{const p5=starterChance(c,5),p6=starterChance(c,6);return p5==null?'':`<div class="hint">初動を引く確率：先攻 <b style="color:var(--ink)">${fmtP(p5)}</b>・後攻 <b style="color:var(--ink)">${fmtP(p6)}</b>（紐付けたデッキから計算）</div>`})()}
     <div class="meta"><span>このルートの勝率：<b style="color:var(--ink)">${t.p==null?'記録なし':t.p+'%'}</b>${t.n?`（${t.n}戦）`:''}　<span class="who" data-u="${esc(c.by)}"></span></span>
-    ${canWrite&&mine(c)?`<span class="acts"><button type="button" class="ghost" data-edit="${esc(c.id)}">編集</button>${delBtn('c',c.id)}</span>`:''}</div></article>`}).join('');
+    ${canWrite&&mine(c)?`<span class="acts"><button type="button" class="ghost" data-cshare="${esc(c.id)}">共有</button><button type="button" class="ghost" data-edit="${esc(c.id)}">編集</button>${delBtn('c',c.id)}</span>`:''}</div></article>`}).join('');
   mountFlows($('#comboList'));
 }
 function stepsBlock(c){
@@ -508,7 +529,7 @@ function renderRecord(){
   sel.innerHTML='<option value="">使っていない／未登録</option>'+opts.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
   if(opts.some(c=>c.id===v))sel.value=v;
   if(!f.date.value)f.date.value=today();
-  const md=f.mode.value;$('#rankIn').hidden=md!=='rank';$('#rateIn').hidden=md!=='rate';f.rating.required=md==='rate';
+  const md=f.mode.value;$('#rankIn').hidden=md!=='rank';$('#rateIn').hidden=md!=='rate';$('#dcIn').hidden=md!=='dc';f.rating.required=md==='rate';
 }
 function initForm(){
   const f=$('#matchForm');
@@ -518,9 +539,11 @@ function initForm(){
   if(RANKS.includes(prefs.rank))f.rank.value=prefs.rank;
   if(prefs.tier)f.tier.value=String(prefs.tier);
   if(prefs.rating!=null)f.rating.value=prefs.rating;
-  f.addEventListener('change',e=>{if(['mode','rank','tier'].includes(e.target.name)){prefs[e.target.name]=e.target.value;savePrefs();renderRecord()}});
+  if(prefs.dcStage)f.dcStage.value=String(prefs.dcStage);
+  if(prefs.dcp!=null)f.dcp.value=prefs.dcp;
+  f.addEventListener('change',e=>{if(['mode','rank','tier','dcStage'].includes(e.target.name)){prefs[e.target.name]=e.target.value;savePrefs();renderRecord()}});
   for(const r of document.querySelectorAll('#fMode input'))r.addEventListener('change',e=>{st.mode=e.target.value;renderStats();fillNames()});
-  const ro=new ResizeObserver(drawRate);ro.observe($('#rateFig'));
+  const ro=new ResizeObserver(drawRate);ro.observe($('#rateFig'));ro.observe($('#dcFig'));
 }
 
 async function fillNames(){
@@ -1132,6 +1155,7 @@ $('#matchForm').addEventListener('submit',async ev=>{
   const data={deck:f.deck.value.trim(),opp:f.opp.value.trim(),turn:f.turn.value,res:f.res.value,mode:md,combo:f.combo.value,date:f.date.value||today(),memo:f.memo.value.trim(),by:me,at:Date.now()};
   if(md==='rank'){data.rank=f.rank.value;data.tier=parseInt(f.tier.value,10)||5}
   if(md==='rate'){data.rating=Math.round(parseFloat(f.rating.value)*100)/100;if(!isFinite(data.rating)){f.rating.focus();return}prefs.rating=data.rating}
+  if(md==='dc'){data.dcStage=f.dcStage.value==='2'?2:1;const p=f.dcp.value.trim();if(p!==''){data.dcp=Math.round(+p);if(!isFinite(data.dcp)||data.dcp<0){f.dcp.focus();return}prefs.dcp=data.dcp}}
   prefs.deck=data.deck;savePrefs();
   btn.disabled=true;
   data.kind='match';try{await myCol.add(data);f.opp.value='';f.memo.value='';$('#mDone').textContent=`記録しました：${data.deck} vs ${data.opp}（${modeLabel(data)}・${data.res==='W'?'勝ち':data.res==='L'?'負け':'引き分け'}）`;note('')}catch(e){fail(e)}
@@ -1151,30 +1175,45 @@ const shCode=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>SH_AB[x%3
 const shLink=c=>location.origin+location.pathname+'?s='+c;
 const normCode=s=>{const t=String(s||'').trim(),m=t.match(/[?&]s=([A-Za-z0-9]+)/);return (m?m[1]:t).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)};
 const visHtml=d=>PARTS.map(([k,l])=>{const a=d[k].filter(c=>c.n.trim());if(!a.length)return '';return `<p class="vlabel">${l}</p><div class="vis">${a.flatMap(c=>Array.from({length:c.c},()=>okImg(c.img)?`<img src="${c.img}" alt="${esc(c.n)}" title="${esc(c.n)}">`:`<span title="${esc(c.n)}">${esc(c.n)}</span>`)).join('')}</div>`}).join('');
-function showShareOut(code){
-  const o=$('#shOut'),link=shLink(code);o.hidden=false;
-  o.innerHTML=`<p class="hint" style="font-weight:700">共有コード</p><p class="shc">${esc(code)}</p>
+function showShareOut(code,o,what){
+  const link=shLink(code);o.hidden=false;
+  o.innerHTML=`<p class="hint" style="font-weight:700">${what==='combo'?'展開ルートの共有コード':'共有コード'}</p><p class="shc">${esc(code)}</p>
   <div class="acts wrap"><button type="button" data-shcopy="${esc(link)}">リンクをコピー</button><button type="button" class="ghost" data-shcopy="${esc(code)}">コードだけコピー</button><button type="button" class="ghost" data-shhide>閉じる</button></div>
   <p class="hint" style="margin-top:10px">リンク：<a href="${esc(link)}">${esc(link)}</a></p>
-  <p class="hint" style="margin-top:6px">リンクを送るか、相手にデッキ画面の「共有コードで開く」にコードを入れてもらってください。デッキと展開ルート（展開図も）を見て、自分のノートに取り込めます。あとでデッキを直しても共有した中身は変わらないので、そのときはもう一度コードを作ってください。</p>`;
+  <p class="hint" style="margin-top:6px">${what==='combo'
+    ?'リンクを送るか、相手にデッキ画面の「共有コードで開く」にコードを入れてもらってください。この展開ルート（展開図も）を見て、自分のノートに取り込めます。あとでルートを直しても共有した中身は変わらないので、そのときはもう一度コードを作ってください。'
+    :'リンクを送るか、相手にデッキ画面の「共有コードで開く」にコードを入れてもらってください。デッキと展開ルート（展開図も）を見て、自分のノートに取り込めます。あとでデッキを直しても共有した中身は変わらないので、そのときはもう一度コードを作ってください。'}</p>`;
 }
-const shNote=t=>{const o=$('#shOut');o.hidden=false;o.innerHTML='<p class="hint" style="margin:0">'+esc(t)+'</p>'};
-$('#dShare').addEventListener('click',async e=>{
-  const cur=decks.find(d=>d.id===st.dk);
-  if(!cur||!fsRef||!me){shNote('保存したデッキを選んでから押してください。');return}
-  if(dirty){shNote('先に「保存」してから共有してください。');return}
-  const b=e.currentTarget;b.disabled=true;shNote('共有コードを作っています…');
-  const deck={name:String(cur.name||''),main:cleanList(cur.main),extra:cleanList(cur.extra),side:cleanList(cur.side)};
-  const combosShared=combosOf(cur).map(c=>({title:String(c.title||''),starter:String(c.starter||''),steps:Array.isArray(c.steps)?c.steps.map(String):[],endboard:String(c.endboard||''),interrupts:c.interrupts??null,memo:String(c.memo||''),flow:cleanFlow(c.flow)}));
-  const data={v:1,by:me,at:Date.now(),name:deck.name,deck,combos:combosShared};
+const shNote=(t,o=$('#shOut'))=>{o.hidden=false;o.innerHTML='<p class="hint" style="margin:0">'+esc(t)+'</p>'};
+const shCombo=c=>({title:String(c.title||''),starter:String(c.starter||''),steps:Array.isArray(c.steps)?c.steps.map(String):[],endboard:String(c.endboard||''),interrupts:c.interrupts??null,memo:String(c.memo||''),flow:cleanFlow(c.flow)});
+async function makeShare(data,o,what,b){
+  const deck=data.deck;
   if(JSON.stringify(data).length>900000)for(const k of ['main','extra','side'])deck[k]=deck[k].map(({img,...r})=>r);
+  b.disabled=true;shNote('共有コードを作っています…',o);
   try{
     let code=null;
     for(let i=0;i<4&&!code;i++){const c=shCode();try{await fsRef.collection('shares').doc(c).set(data);code=c}catch(err){if(!err||err.code!=='permission-denied')throw err}}
     if(!code)throw {code:'permission-denied'};
-    showShareOut(code);
-  }catch(err){shNote(err&&err.code==='permission-denied'?'共有できませんでした（サイト側の共有の設定がまだ有効になっていません）。':'共有できませんでした。少し待ってからもう一度お試しください。')}
+    showShareOut(code,o,what);
+  }catch(err){shNote(err&&err.code==='permission-denied'?'共有できませんでした（サイト側の共有の設定がまだ有効になっていません）。':'共有できませんでした。少し待ってからもう一度お試しください。',o)}
   b.disabled=false;
+}
+$('#dShare').addEventListener('click',e=>{
+  const cur=decks.find(d=>d.id===st.dk);
+  if(!cur||!fsRef||!me){shNote('保存したデッキを選んでから押してください。');return}
+  if(dirty){shNote('先に「保存」してから共有してください。');return}
+  const deck={name:String(cur.name||''),main:cleanList(cur.main),extra:cleanList(cur.extra),side:cleanList(cur.side)};
+  makeShare({v:1,by:me,at:Date.now(),name:deck.name,deck,combos:combosOf(cur).map(shCombo)},$('#shOut'),'deck',e.currentTarget);
+});
+// one route on its own; the linked deck goes along so card pictures show and it can be imported with the route
+$('#comboList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cshare]');if(!b)return;
+  const c=combos.find(x=>x.id===b.dataset.cshare),o=$('#cShOut');
+  if(!c||!fsRef||!me){shNote('ログインしてから押してください。',o);return}
+  const cd=comboDeck(c);
+  const deck={name:String(cd?cd.name:deckName(c)||''),main:cd?cleanList(cd.main):[],extra:cd?cleanList(cd.extra):[],side:cd?cleanList(cd.side):[]};
+  o.scrollIntoView({behavior:'smooth',block:'nearest'});
+  makeShare({v:1,type:'combo',by:me,at:Date.now(),name:String(c.title||''),deck,combos:[shCombo(c)]},o,'combo',b);
 });
 async function openShare(raw){
   const code=normCode(raw),v=$('#shView');
@@ -1186,12 +1225,13 @@ async function openShare(raw){
     if(!s.exists){v.innerHTML=`<p>コード「${esc(code)}」の共有は見つかりませんでした。コードを確かめてください。</p><div class="acts"><button type="button" class="ghost" data-shclose>閉じる</button></div>`;return}
     const d=s.data()||{};
     const deck={name:String(d.deck&&d.deck.name||d.name||'共有デッキ').slice(0,60),main:cleanList(d.deck&&d.deck.main),extra:cleanList(d.deck&&d.deck.extra),side:cleanList(d.deck&&d.deck.side)};
-    shData={code,deck,combos:(Array.isArray(d.combos)?d.combos:[]).slice(0,100).filter(c=>c&&typeof c==='object')};
+    shData={code,deck,type:d.type==='combo'?'combo':'deck',combos:(Array.isArray(d.combos)?d.combos:[]).slice(0,100).filter(c=>c&&typeof c==='object')};
     renderShare();
   }catch(e){v.innerHTML=`<p>読み込めませんでした。通信環境を確かめて、もう一度お試しください。</p><div class="acts"><button type="button" class="ghost" data-shclose>閉じる</button></div>`}
 }
 function renderShare(){
   if(!shData)return;const v=$('#shView'),{code,deck,combos:cs}=shData;
+  if(shData.type==='combo'){renderShareCombo();return}
   v.innerHTML=`<div class="shhead"><div><p class="hint">共有されたデッキ（コード ${esc(code)}）</p><h2 style="margin:4px 0 6px">${esc(deck.name)}</h2>
     <p class="hint">メイン ${sum(deck.main)}枚・EX ${sum(deck.extra)}枚・サイド ${sum(deck.side)}枚・展開ルート ${cs.length}個</p></div>
     <div class="acts wrap"><button type="button" data-shimp>${me?'自分のノートに取り込む':'ログインして取り込む'}</button><button type="button" class="ghost" data-shclose>閉じる</button></div></div>
@@ -1203,19 +1243,56 @@ function renderShare(){
       ${c.endboard?`<div class="end">最終盤面：${esc(c.endboard)}</div>`:''}${c.memo?`<div class="hint">⚠ ${esc(c.memo)}</div>`:''}</article>`).join('')}</div>`:''}`;
   for(const el of v.querySelectorAll('[data-shflow]')){const fl=Flow(el,{deck:()=>deck});fl.set(cs[+el.dataset.shflow].flow)}
 }
+const shDeckHas=d=>sum(d.main)+sum(d.extra)+sum(d.side)>0;
+function renderShareCombo(){
+  const v=$('#shView'),{code,deck}=shData,c=shData.combos[0];
+  if(!c){v.innerHTML=`<p>この共有には展開ルートが入っていません。</p><div class="acts"><button type="button" class="ghost" data-shclose>閉じる</button></div>`;return}
+  const same=decks.find(x=>x.name===deck.name);
+  const opts=(shDeckHas(deck)&&!same?`<option value="__new">共有されたデッキ「${esc(deck.name)}」も一緒に取り込む</option>`:'')
+    +decks.map(x=>`<option value="${esc(x.id)}"${same&&same.id===x.id?' selected':''}>${esc(x.name)}</option>`).join('')
+    +`<option value="">デッキに紐付けない</option>`;
+  v.innerHTML=`<div class="shhead"><div><p class="hint">共有された展開ルート（コード ${esc(code)}）</p><h2 style="margin:4px 0 6px">${esc(c.title||'展開ルート')}</h2>
+    <p class="hint">デッキ：${esc(deck.name||'未登録')}${shDeckHas(deck)?`（メイン ${sum(deck.main)}枚・EX ${sum(deck.extra)}枚）`:''}</p></div>
+    <div class="acts wrap">${me?`<label style="min-width:14em">取り込み先のデッキ<select id="shTo">${opts}</select></label>`:''}<button type="button" data-shimp>${me?'自分のノートに取り込む':'ログインして取り込む'}</button><button type="button" class="ghost" data-shclose>閉じる</button></div></div>
+    <p class="hint" id="shMsg" aria-live="polite"></p>
+    <article class="combo"><div class="chips">${String(c.starter||'').split(/[、,，]/).map(s=>s.trim()).filter(Boolean).map(s=>{const im=cardImg(deck,s);return `<span class="chip s">${im?`<img src="${im}" alt="">`:''}初動：${esc(s)}</span>`}).join('')}</div>
+      ${cleanFlow(c.flow)?`<div data-shflow="0"></div>`:''}
+      <ol class="chain">${(Array.isArray(c.steps)?c.steps:[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+      ${c.endboard||c.interrupts!=null&&c.interrupts!==''?`<div class="end">最終盤面：${esc(c.endboard)}${c.interrupts!=null&&c.interrupts!==''?`　<b>妨害 ${esc(c.interrupts)}</b>`:''}</div>`:''}${c.memo?`<div class="hint">⚠ ${esc(c.memo)}</div>`:''}</article>
+    ${shDeckHas(deck)?`<details class="panel2"><summary class="hint">デッキの中身を見る</summary>${visHtml(deck)}</details>`:''}`;
+  const el=v.querySelector('[data-shflow]');if(el){const fl=Flow(el,{deck:()=>deck});fl.set(c.flow)}
+}
+const shComboDoc=(c,deckNm,deckId,now)=>({kind:'combo',deck:deckNm,deckId,title:String(c.title||'展開ルート').slice(0,80),starter:String(c.starter||'').slice(0,200),
+  steps:(Array.isArray(c.steps)?c.steps:[]).map(s=>String(s).slice(0,300)).slice(0,60),endboard:String(c.endboard||'').slice(0,300),
+  interrupts:c.interrupts==null||c.interrupts===''?null:Math.max(0,Math.min(20,parseInt(c.interrupts,10)||0)),memo:String(c.memo||'').slice(0,300),flow:cleanFlow(c.flow),by:me,at:now,edited:now});
+async function importShareCombo(btn){
+  const m=$('#shMsg'),{deck}=shData,c=shData.combos[0],to=$('#shTo')?$('#shTo').value:'';
+  btn.disabled=true;m.textContent='取り込み中…';
+  try{
+    const now=Date.now();let dn='',did='';
+    if(to==='__new'){
+      let name=deck.name||'共有デッキ';if(decks.some(x=>x.name===name))name=(name+'（共有）').slice(0,60);
+      const ref=await myCol.add({kind:'deck',name,format:'マスターデュエル',main:deck.main,extra:deck.extra,side:deck.side,by:me,at:now,edited:now});dn=name;did=ref.id;
+    }else if(to){const d=decks.find(x=>x.id===to);if(d){dn=String(d.name);did=d.id}}
+    else dn=String(deck.name||'');
+    await myCol.add(shComboDoc(c,dn,did,now));
+    shData=null;$('#shView').hidden=true;clearShareParam();
+    st.cdeck='';st.q='';$('#cQ').value='';location.hash='combos';route();render();
+    shNote(`展開ルート「${c.title||'展開ルート'}」を取り込みました${to==='__new'?`（デッキ「${dn}」も追加しました）`:''}。`,$('#cShOut'));
+  }catch(e){m.textContent='取り込めませんでした。もう一度お試しください。';btn.disabled=false}
+}
 const clearShareParam=()=>{if(location.search)history.replaceState(null,'',location.pathname+location.hash)};
 async function importShare(btn){
   const m=$('#shMsg');
   if(!me||!myCol){const si=$('#signIn');if(si)si.click();m.textContent='ログインが終わったら、もう一度「自分のノートに取り込む」を押してください。';return}
+  if(shData.type==='combo'){importShareCombo(btn);return}
   const {deck,combos:cs}=shData;let name=deck.name||'共有デッキ';
   if(decks.some(x=>x.name===name))name=(name+'（共有）').slice(0,60);
   btn.disabled=true;m.textContent='取り込み中…';
   try{
     const now=Date.now();
     const ref=await myCol.add({kind:'deck',name,format:'マスターデュエル',main:deck.main,extra:deck.extra,side:deck.side,by:me,at:now,edited:now});
-    for(const c of cs)await myCol.add({kind:'combo',deck:name,deckId:ref.id,title:String(c.title||'展開ルート').slice(0,80),starter:String(c.starter||'').slice(0,200),
-      steps:(Array.isArray(c.steps)?c.steps:[]).map(s=>String(s).slice(0,300)).slice(0,60),endboard:String(c.endboard||'').slice(0,300),
-      interrupts:c.interrupts==null||c.interrupts===''?null:Math.max(0,Math.min(20,parseInt(c.interrupts,10)||0)),memo:String(c.memo||'').slice(0,300),flow:cleanFlow(c.flow),by:me,at:now,edited:now});
+    for(const c of cs)await myCol.add(shComboDoc(c,name,ref.id,now));
     shData=null;$('#shView').hidden=true;clearShareParam();
     st.dk=ref.id;prefs.dk=ref.id;savePrefs();dirty=false;location.hash='deck';route();loadDraft();render();
     $('#dMsg').textContent=`「${name}」と展開ルート${cs.length}個を取り込みました。`;
@@ -1225,7 +1302,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-shimp'))importShare(b);
   else if(b.hasAttribute('data-shclose')){shData=null;$('#shView').hidden=true;clearShareParam()}
-  else if(b.hasAttribute('data-shhide'))$('#shOut').hidden=true;
+  else if(b.hasAttribute('data-shhide'))b.closest('.box').hidden=true;
   else if(b.dataset.shcopy){const t=b.dataset.shcopy,old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(_){b.textContent='コピーできませんでした'}setTimeout(()=>{b.textContent=old},1800)}
 });
 $('#shGo').addEventListener('click',()=>openShare($('#shIn').value));
@@ -1254,7 +1331,7 @@ $('#dNew').addEventListener('click',()=>{$('#shOut').hidden=true});
   auth.getRedirectResult().catch(()=>{});
   auth.onAuthStateChanged(u=>{
     if(unsub){unsub();unsub=null}clearTimeout(timer);
-    paintAcct(u);combos=[];matches=[];decks=[];st.del=null;st.edit=null;$('#comboForm').hidden=true;$('#shOut').hidden=true;
+    paintAcct(u);combos=[];matches=[];decks=[];st.del=null;st.edit=null;$('#comboForm').hidden=true;$('#shOut').hidden=true;$('#cShOut').hidden=true;if(shData)shData.listed=false;
     if(!u){db=null;myCol=null;me=null;canWrite=false;st.dk='';loadDraft();
       note('右上の「Googleでログイン」からログインすると、記録を保存できます。記録は自分だけが見られます。');render();return}
     me=u.uid;db=fs;isAdmin=true;canWrite=true;if(shData)renderShare();
@@ -1265,6 +1342,7 @@ $('#dNew').addEventListener('click',()=>{$('#shOut').hidden=true});
     unsub=myCol.onSnapshot(s=>{const all=s.docs.map(d=>({...d.data(),id:d.id}));
       combos=all.filter(x=>x.kind==='combo');matches=all.filter(x=>x.kind==='match');decks=all.filter(x=>x.kind==='deck');
       loaded.c=loaded.m=loaded.d=true;
+      if(shData&&shData.type==='combo'&&!shData.listed){shData.listed=true;renderShare()}
       if(!dirty&&st.dk!=='new'){if(!decks.some(d=>d.id===st.dk))st.dk=decks.some(d=>d.id===prefs.dk)?prefs.dk:(decks[0]?decks[0].id:'');loadDraft()}
       clearTimeout(timer);note('');
       render()},e=>{clearTimeout(timer);note(e&&e.code==='permission-denied'?'記録を読み込む権限がありません。ログインし直してください。':'データの読み込みが止まりました。ページを開き直してください。')});
