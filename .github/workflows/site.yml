@@ -1,9 +1,10 @@
 # Publishes the site to GitHub Pages, and once a week refreshes the card dictionary (cards.json).
+# main -> https://md-notes.github.io/ (live)   dev -> https://md-notes.github.io/preview/ (preview to check before going live)
 name: site
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   schedule:
     - cron: '0 0 * * 1'   # every Monday 09:00 JST
   workflow_dispatch:
@@ -47,10 +48,20 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          path: main
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: dev
+          path: dev
       - name: Collect site files
         run: |
           mkdir _site
-          cp index.html cards.json firebase-config.js _site/
+          cp main/index.html main/cards.json main/firebase-config.js _site/
+          if [ -f dev/index.html ]; then
+            mkdir _site/preview
+            cp dev/index.html dev/cards.json dev/firebase-config.js _site/preview/
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
