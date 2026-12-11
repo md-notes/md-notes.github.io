@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>デュエル展開・勝率ノート</title><link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<title>デュエル展開・勝率ノート</title>
 <style>
-/* VOICE: a player's own duel notebook, quick to read between rounds
-   IDEA: a card-game deck box: a violet lid band, record slips inside, spell-teal and trap-vermilion marks
-   PICTURE: the live win-rate dial and matchup bars; the combo route drawn as a numbered chain
-   COLOUR and TYPE: white / deep violet field, teal support, vermilion accent; Dela Gothic One titles, Zen Kaku Gothic New body
-   LAYOUT: violet band with tabs, then one working view per tab; stacks to one column under 600px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d1c);--ink:light-dark(#191424,#eee9f7);--mut:light-dark(#625a72,#a99fbd);--line:light-dark(#e4dfec,#2c2440);--card:light-dark(#faf8fd,#1b1529);--vi:#4a1f78;--vi2:light-dark(#4a1f78,#b58cf0);--te:light-dark(#0b7f82,#3cc3c6);--ve:light-dark(#d2461f,#ff7650);--field:light-dark(#fff,#221a33)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Black, plain, functional: neutral greys, one green for wins / one red for losses, a left sidebar for the views,
+   and the main area using the full width of the window. */
+:root{color-scheme:dark;--bg:#0b0b0c;--side:#111113;--ink:#ececee;--mut:#8e8e96;--line:#26262b;--card:#141416;--field:#1a1a1d;--hov:#1f1f23;
+  --vi:#3a3a41;--vi2:#e4e4e7;--te:#34c38f;--ve:#f0605d;--acc:#ececee}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
-.top{background:var(--vi);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px) 0}
-.top h1{font-size:clamp(28px,4.4vw,44px)}
-.top p{margin:6px 0 18px;color:#dccdf2;max-width:60ch}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:#e6dbf6;text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
-nav a[aria-current]{background:var(--bg);color:var(--vi2)}
-nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--te);outline-offset:2px}
-main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;overflow-x:clip;
+  display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100dvh}
+h1,h2,.big{font-family:inherit;font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
+.side{position:sticky;top:0;height:100dvh;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:14px}
+.brand{padding:4px 10px 0;display:grid;gap:2px}
+.brand b{font-size:15px;letter-spacing:.02em}
+.brand span{font-size:12px;color:var(--mut)}
+.brand em{font-style:normal;font-size:11px;font-weight:700;color:#0b0b0c;background:#f5c542;border-radius:4px;padding:1px 6px;justify-self:start;margin-top:4px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{color:var(--mut);text-decoration:none;padding:9px 10px;border-radius:8px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;min-height:40px}
+nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{background:var(--hov);color:var(--ink)}
+nav a[aria-current]{background:var(--hov);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{padding:22px clamp(16px,2.4vw,32px) 48px;min-width:0}
 .note{background:light-dark(#fff3ee,#3a1d16);border-left:4px solid var(--ve);padding:10px 14px;margin-bottom:18px;border-radius:6px}
 .note:empty{display:none}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:22px}
@@ -41,7 +42,7 @@ button:disabled{opacity:.5;cursor:default}
 .dial .big{font-size:clamp(44px,8vw,64px);color:var(--vi2)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .fig1{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.fig1 b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:28px;white-space:nowrap}
+.fig1 b{display:block;font-weight:700;font-size:28px;white-space:nowrap}
 .fig1 span{color:var(--mut);font-size:14px}
 .streak{display:flex;gap:5px;flex-wrap:wrap;margin-top:16px}
 .streak i{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font:700 13px/1 inherit;font-style:normal;color:#fff;background:var(--te)}
@@ -63,7 +64,7 @@ th{color:var(--mut);font-size:13px}
 .combo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
 .combo h3{margin:0;font-size:19px;line-height:1.3}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:light-dark(#ece4f7,#2e2345);color:var(--vi2);font-weight:700}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:light-dark(#ece4f7,#27272c);color:var(--vi2);font-weight:700}
 .chip.s{background:light-dark(#dff3f3,#123536);color:var(--te)}
 ol.chain{margin:0;padding:0;list-style:none;counter-reset:s}
 ol.chain li{counter-increment:s;position:relative;padding:0 0 12px 40px}
@@ -84,7 +85,7 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 .seg label:has(input:focus-visible){outline:3px solid var(--te);outline-offset:2px}
 .hint{font-size:13px;color:var(--mut);margin:0}
 .fig{position:relative;min-height:240px;background:var(--card);border:1px solid var(--line);border-radius:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:12px "Zen Kaku Gothic New",sans-serif;fill:var(--mut)}
+.fig text{font:12px inherit;fill:var(--mut)}
 .mtag{white-space:nowrap;font-size:13px;font-weight:700;color:var(--vi2)}
 .dhead{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
 .counts{display:flex;gap:8px;flex-wrap:wrap}
@@ -129,7 +130,7 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 .nmw{display:flex;gap:6px;align-items:center}
 .okm{font-size:12px;color:var(--te);font-weight:700;margin-top:2px}
 .cands{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:12px;color:var(--mut);align-items:center}
-.cands button{min-height:30px;padding:0 8px;font-size:12px;font-weight:700;background:light-dark(#ece4f7,#2e2345);color:var(--vi2)}
+.cands button{min-height:30px;padding:0 8px;font-size:12px;font-weight:700;background:light-dark(#ece4f7,#27272c);color:var(--vi2)}
 .th{width:30px;height:43px;object-fit:cover;border-radius:3px;flex:none}
 .pal{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:2px}
 .pal button{min-height:34px;padding:2px 10px 2px 3px;font-size:13px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
@@ -148,34 +149,34 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 #comboForm{max-width:1100px}
 #shView{border:2px solid var(--vi2)}
 .shhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:start;margin-bottom:12px}
-.shc{font:400 clamp(32px,6vw,48px)/1.1 "Dela Gothic One",sans-serif;letter-spacing:.12em;color:var(--vi2);margin:6px 0 10px;overflow-wrap:anywhere}
+.shc{font:700 clamp(28px,5vw,40px)/1.1 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--vi2);margin:6px 0 10px;overflow-wrap:anywhere}
 #shOut a,#cShOut a{color:var(--vi2);overflow-wrap:anywhere}
-.flw{border:1px solid #2c2440;border-radius:12px;overflow:hidden;background:#14101f;color:#eee9f7}
-.flbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1px solid #2c2440;background:#1b1529}
+.flw{border:1px solid #26262b;border-radius:12px;overflow:hidden;background:#0e0e10;color:#ececee}
+.flbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1px solid #26262b;background:#151518}
 .flbar button{min-height:36px;padding:0 12px;font-size:13px}
-.flbar button.ghost{color:#d9c8f5;border-color:#3a2f55}
+.flbar button.ghost{color:#d4d4d8;border-color:#35353c}
 .fltypes{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%}
 .flt{min-height:30px!important;padding:0 10px!important;font-size:12px!important;border-radius:999px;background:transparent;color:#ddd;border:1.5px solid var(--c)}
 .flt.on{background:var(--c);color:#111}
 .flt.cost{border-style:dashed}
-.flmore{min-height:30px!important;padding:0 12px!important;font-size:12px!important;border-radius:999px;background:#2e2345!important;color:#e6dbf6!important}
-.flall{flex:1 1 100%;display:grid;gap:6px;padding:8px;border:1px solid #3a2f55;border-radius:10px;background:#14101f;max-height:46vh;overflow:auto}
+.flmore{min-height:30px!important;padding:0 12px!important;font-size:12px!important;border-radius:999px;background:#27272c!important;color:#e4e4e7!important}
+.flall{flex:1 1 100%;display:grid;gap:6px;padding:8px;border:1px solid #35353c;border-radius:10px;background:#0e0e10;max-height:46vh;overflow:auto}
 .flg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.flg b{flex:0 0 100%;font-size:12px;color:#a99fbd}
+.flg b{flex:0 0 100%;font-size:12px;color:#8e8e96}
 .fll.cost{border-style:dashed}
 .flcv.panning{cursor:grabbing}
 .flw .flcv{cursor:grab}
 .flpal button[hidden]{display:none}
-.flm{min-height:36px;padding:4px 10px;width:auto;flex:1 1 180px;background:#221a33;color:#eee;border-color:#3a2f55}
+.flm{min-height:36px;padding:4px 10px;width:auto;flex:1 1 180px;background:#1c1c20;color:#eee;border-color:#35353c}
 .flsp{flex:1}
 .flmain{display:grid;grid-template-columns:132px minmax(0,1fr)}
 .flw.view .flmain{grid-template-columns:minmax(0,1fr)}
-.flpal{max-height:440px;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #2c2440}
-.flpal button{background:#221a33;color:#eee;min-height:38px;padding:2px 6px 2px 2px;font-size:11px;display:flex;gap:5px;align-items:center;text-align:left;border-radius:6px;font-weight:600;line-height:1.25;flex:none}
+.flpal{max-height:440px;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #26262b}
+.flpal button{background:#1c1c20;color:#eee;min-height:38px;padding:2px 6px 2px 2px;font-size:11px;display:flex;gap:5px;align-items:center;text-align:left;border-radius:6px;font-weight:600;line-height:1.25;flex:none}
 .flpal img{width:24px;height:35px;object-fit:cover;border-radius:2px;flex:none}
 .flpal .nt{padding-left:8px}
-.flpal input{min-height:34px;padding:4px 8px;font-size:13px;background:#221a33;color:#eee;border-color:#3a2f55}
-.flcv{overflow:auto;height:440px;position:relative;background-image:radial-gradient(#2c2440 1px,transparent 1px);background-size:20px 20px;outline:none}
+.flpal input{min-height:34px;padding:4px 8px;font-size:13px;background:#1c1c20;color:#eee;border-color:#35353c}
+.flcv{overflow:auto;height:440px;position:relative;background-image:radial-gradient(#26262b 1px,transparent 1px);background-size:20px 20px;outline:none}
 .flw.view .flcv{height:auto;max-height:360px}
 .flin{position:relative;transform-origin:0 0}
 .flin svg{position:absolute;left:0;top:0;overflow:visible}
@@ -183,12 +184,12 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 .flin .hit{stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
 .fln{position:absolute;width:78px;height:114px;touch-action:none;user-select:none}
 .flw:not(.view) .fln{cursor:grab}
-.fli{width:100%;height:100%;border-radius:6px;border:2px solid #3a2f55;background:#221a33;overflow:hidden;box-shadow:0 4px 12px #0008;position:relative}
+.fli{width:100%;height:100%;border-radius:6px;border:2px solid #35353c;background:#1c1c20;overflow:hidden;box-shadow:0 4px 12px #0008;position:relative}
 .fli img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .fli span{position:absolute;left:0;right:0;bottom:0;background:#000c;font-size:10px;line-height:1.25;padding:2px 3px;color:#fff;max-height:3.9em;overflow:hidden}
 .fln.sel .fli{border-color:#3cc3c6;box-shadow:0 0 0 3px #3cc3c666}
-.flh2{position:absolute;right:-11px;top:46px;width:20px;height:20px;border-radius:50%;background:#3cc3c6;border:3px solid #14101f;cursor:crosshair;touch-action:none}
-.fll{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:#14101f;border:1.5px solid var(--c);color:var(--c);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.flh2{position:absolute;right:-11px;top:46px;width:20px;height:20px;border-radius:50%;background:#3cc3c6;border:3px solid #0e0e10;cursor:crosshair;touch-action:none}
+.fll{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:#0e0e10;border:1.5px solid var(--c);color:var(--c);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 .flw:not(.view) .fll{cursor:pointer}
 .fll.sel{background:var(--c);color:#111}
 .flin.play .fln:not(.lit){opacity:.22}.flin.play g.e:not(.lit){opacity:.12}.flin.play .fll:not(.lit){opacity:.15}
@@ -201,32 +202,124 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 .flw.flfull .flpal{max-height:none}
 .flw.flfull .fltypes{flex:0 1 auto}
 .flbar button:disabled{opacity:.35}
-.flh{padding:8px 10px;margin:0;color:#a99fbd;border-top:1px solid #2c2440}
-@media(max-width:600px){.flw.flfull .flmain{grid-template-rows:auto minmax(0,1fr)}.flmain{grid-template-columns:minmax(0,1fr)}.flpal{flex-direction:row;max-height:none;overflow-x:auto;border-right:0;border-bottom:1px solid #2c2440}.flpal input{width:150px;flex:none}.flcv{height:360px}}
+.flh{padding:8px 10px;margin:0;color:#8e8e96;border-top:1px solid #26262b}
+@media(max-width:600px){.flw.flfull .flmain{grid-template-rows:auto minmax(0,1fr)}.flmain{grid-template-columns:minmax(0,1fr)}.flpal{flex-direction:row;max-height:none;overflow-x:auto;border-right:0;border-bottom:1px solid #26262b}.flpal input{width:150px;flex:none}.flcv{height:360px}}
 @media(prefers-reduced-motion:reduce){.fln,.fll,g.e{transition:none}}
-.acct{float:right;display:flex;gap:10px;align-items:center;margin-left:16px;color:#dccdf2;font-size:14px;font-weight:700}
-.acct button{background:#fff;color:var(--vi);min-height:40px}
-.acct button.ghost{background:transparent;color:#fff;border-color:#8d6bbd}
-.acct span{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:600px){.acct{float:none;margin:0 0 12px;justify-content:flex-end}}
+.acct{margin-top:auto;display:grid;gap:6px;color:var(--mut);font-size:13px;font-weight:700;padding:10px;border-top:1px solid var(--line)}
+.acct button{min-height:36px;font-size:13px}
+.acct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [hidden]{display:none!important}
 @media(max-width:600px){.hero{grid-template-columns:1fr;justify-items:center}.figs{width:100%}.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;grid-row:2}.two{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.dial circle.fg{transition:stroke-dasharray .6s ease}.track div{transition:width .5s ease}}
+/* ---- black / plain theme and wide layout ---- */
+::selection{background:#3a3a41}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;min-height:38px;padding:7px 10px;font-size:14px}
+input:hover,select:hover,textarea:hover{border-color:#3a3a41}
+label{font-size:13px;color:var(--mut)}
+button{background:var(--acc);color:#0b0b0c;min-height:38px;padding:0 14px;font-size:14px;border-radius:8px;transition:background .12s,border-color .12s}
+button:hover:not(:disabled){background:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost:hover:not(:disabled){background:var(--hov);border-color:#3a3a41}
+button.danger{background:var(--ve);color:#fff}
+.seg{gap:4px}
+.seg label{min-height:34px;padding:0 12px;font-size:13px;border:1px solid var(--line);border-radius:7px;color:var(--mut);font-weight:700}
+.seg label:hover{color:var(--ink)}
+.seg label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#0b0b0c}
+.bar{margin-bottom:16px;gap:12px}
+h2{font-size:15px;margin:0 0 12px;letter-spacing:.01em}
+.hint{font-size:12px}
+.note{background:#1d1414;border:1px solid #3a2222;border-left:3px solid var(--ve);border-radius:8px;font-size:14px}
+.box,.combo,.fig1,form.panel,.prob,.part,.pc,.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.box{padding:16px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:18px;font-size:14px}
+.chip{background:#1f1f23;color:var(--ink);font-weight:600;font-size:12px}
+.chip.s{background:#12261e;color:#7ee2b8}
+.track{height:8px;background:#232327;border-radius:99px}
+.track div{border-radius:99px}
+.row{grid-template-columns:minmax(0,10em) minmax(0,1fr) auto}
+.row .v{font-size:13px}.row .v b{font-size:14px}
+ol.chain li::before{background:#2a2a30;color:var(--ink)}
+table{font-size:13px}th,td{padding:7px 8px}
+/* stats */
+.hero{grid-template-columns:180px minmax(0,1fr);gap:24px;margin-bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.dial{max-width:180px}.dial .big{font-size:40px;color:var(--ink)}
+.fig1{padding:10px 14px}.fig1 b{font-size:22px}.fig1 span{font-size:12px}
+.streak i{width:22px;height:22px;font-size:11px;border-radius:5px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;margin-bottom:14px;align-items:start}
+.pc{padding:16px}
+.pc h2:not(:first-child){margin-top:18px}
+/* deck: one screen on wide windows, each column scrolls on its own */
+.dtool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.drop{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;margin:0;border:1px dashed #3a3a41;border-radius:8px;font-size:14px;font-weight:700;color:var(--ink);background:transparent}
+.drop:hover,.drop.on{background:var(--hov);border-color:var(--acc)}
+#v-deck.dropon{outline:2px dashed var(--acc);outline-offset:4px;border-radius:10px}
+.dhead{gap:10px;align-items:center;margin-bottom:12px}
+.dhead #dMsg{max-width:24em}
+.cnt{padding:5px 10px;font-size:13px;border-radius:7px}
+.dgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,320px);gap:14px;margin:0}
+.dcol{min-height:0}
+.part{border-top:2px solid #52525b;padding:10px;margin-bottom:10px}
+.part.extra{border-top-color:#8b5cf6}.part.side{border-top-color:#34c38f}
+.part h3{font-size:14px;margin-bottom:8px}
+.crow{gap:5px;margin-bottom:4px}
+.crow input,.crow select{min-height:32px;padding:4px 8px;font-size:13px}
+.step button,.crow .x{min-height:32px;min-width:32px;font-size:15px;color:var(--ink);border:1px solid var(--line)}
+.ctb{min-height:32px!important;border:1px solid var(--line)!important}
+.th{width:22px;height:32px}
+.addc{border:1px dashed var(--line);color:var(--mut);min-height:32px;font-size:13px}
+.addc:hover{color:var(--ink)}
+.prob{position:static;padding:14px}.prob h2{font-size:15px}
+h2.ch{margin:4px 0 10px}
+.vis{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:3px;margin-bottom:10px}
+@media(min-width:1100px){
+  main:has(#v-deck:not([hidden])){padding-bottom:16px}
+  #v-deck:not([hidden]){height:calc(100dvh - 38px);display:flex;flex-direction:column}
+  #v-deck #dEd:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #v-deck .dgrid{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #v-deck .dcol{overflow:auto;height:100%;scrollbar-width:thin;scrollbar-color:#2e2e34 transparent;padding-right:2px}
+}
+@media(max-width:1099px){.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,320px)}.dgrid>.dcol:nth-child(2){grid-column:1/-1;grid-row:2}}
+@media(max-width:760px){.dgrid{grid-template-columns:1fr}.dgrid>.dcol:nth-child(2){grid-row:auto}}
+/* floating panels */
+.pop{position:fixed;right:20px;top:20px;z-index:50;width:min(440px,calc(100vw - 40px));box-shadow:0 12px 40px #000c;border-color:#3a3a41}
+.modal{position:fixed;inset:0;z-index:60;background:#000b;display:grid;place-items:center;padding:20px}
+.modal>.box{width:min(1100px,100%);max-height:calc(100dvh - 40px);overflow:auto;margin:0;border-color:#3a3a41}
+.shc{color:var(--ink)}
+#shOut a,#cShOut a{color:var(--ink)}
+#shView{border:1px solid #3a3a41}
+/* combos and record */
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.combo{padding:14px;gap:8px}.combo h3{font-size:16px}
+form.panel{max-width:none;padding:18px}
+#v-record form.panel{max-width:860px}
+#comboForm{max-width:none}
+.cands button{background:#1f1f23;color:var(--ink)}
+/* narrow windows: sidebar becomes a top bar */
+@media(max-width:800px){
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .side{position:sticky;top:0;z-index:40;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .brand span{display:none}.brand{padding:0 6px}
+  nav{flex-direction:row}
+  nav a{padding:8px 10px;white-space:nowrap}
+  .acct{margin:0 0 0 auto;border:0;padding:0;display:flex;align-items:center}.acct span{display:none}
+  .hero{grid-template-columns:1fr;justify-items:center}
+}
+@media(max-width:520px){nav a span{display:none}nav a{padding:8px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top">
-  <div class="acct" id="acct" aria-live="polite"></div>
-  <h1>デュエル展開・勝率ノート</h1>
-  <p>展開ルートと対戦結果を記録して、デッキごとの勝率と相性を自動でまとめます。記録は自分だけが見られます（他の人には見えません）。</p>
+<aside class="side">
+  <div class="brand"><b>デュエルノート</b><span>展開・勝率ノート</span><em id="pvBadge" hidden>プレビュー版</em></div>
   <nav>
-    <a href="#stats" data-t="stats">勝率</a>
-    <a href="#deck" data-t="deck">デッキ</a>
-    <a href="#combos" data-t="combos">展開ルート</a>
-    <a href="#record" data-t="record">対戦を記録</a>
+    <a href="#stats" data-t="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>勝率</span></a>
+    <a href="#deck" data-t="deck"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="12" height="17" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V7"/></svg><span>デッキ</span></a>
+    <a href="#combos" data-t="combos"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.5 8l4.3 7.8M17.5 8l-4.3 7.8"/></svg><span>展開ルート</span></a>
+    <a href="#record" data-t="record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>対戦を記録</span></a>
   </nav>
-</header>
+  <div class="acct" id="acct" aria-live="polite"></div>
+</aside>
+<script>if(/\/preview\//.test(location.pathname))document.getElementById('pvBadge').hidden=false</script>
 <main>
   <div class="note" id="note"></div>
   <section class="box" id="shView" hidden aria-live="polite"></section>
@@ -245,36 +338,36 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
         <div class="streak" id="streak" aria-label="直近の結果"></div>
       </div>
     </div>
-    <div id="modeBox"><h2>対戦モード別の勝率</h2><div class="rows" id="modeRows"></div></div>
-    <div id="rankBox"><h2>ランク別の勝率</h2><div class="rows" id="rankRows"></div></div>
-    <div id="rateBox"><h2>レートの推移</h2>
+    <div class="sgrid">
+    <div id="modeBox" class="pc"><h2>対戦モード別の勝率</h2><div class="rows" id="modeRows"></div></div>
+    <div id="rankBox" class="pc"><h2>ランク別の勝率</h2><div class="rows" id="rankRows"></div></div>
+    <div id="rateBox" class="pc"><h2>レートの推移</h2>
       <div class="fig" id="rateFig" style="min-height:240px"><svg id="rateSvg" role="img" aria-label="レートの推移"></svg></div>
       <div class="empty" id="rateEmpty" hidden>レート戦の記録がまだありません。記録するときに「レート戦」を選んでレートを入れてください。</div>
       <h2>レート帯別の勝率</h2><div class="rows" id="rateRows"></div></div>
-    <div id="dcBox"><h2>DC（デュエリストカップ）</h2>
+    <div id="dcBox" class="pc"><h2>DC（デュエリストカップ）</h2>
       <div class="fig" id="dcFig" style="min-height:220px"><svg id="dcSvg" role="img" aria-label="DCポイントの推移"></svg></div>
       <div class="empty" id="dcEmpty" hidden>DCポイントの記録がまだありません。記録するときに「DC」を選んでポイントを入れると、推移のグラフが出ます。</div>
       <h2>DCの段階別の勝率</h2><div class="rows" id="dcRows"></div></div>
-    <h2>相手デッキ別の勝率</h2>
-    <div class="rows" id="vsRows"></div>
-    <h2>使用デッキ別の勝率</h2>
-    <div class="rows" id="deckRows"></div>
-    <h2>対戦履歴</h2>
-    <div id="hist"></div>
+    <div class="pc"><h2>相手デッキ別の勝率</h2><div class="rows" id="vsRows"></div></div>
+    <div class="pc"><h2>使用デッキ別の勝率</h2><div class="rows" id="deckRows"></div></div>
+    </div>
+    <div class="pc"><h2>対戦履歴</h2><div id="hist"></div></div>
   </section>
 
   <section id="v-deck" hidden>
-    <div class="bar">
-      <label>デッキを選ぶ<select id="dSel"></select></label>
-      <button id="dNew" type="button">＋ 新しいデッキ</button>
-      <button id="dShare" type="button" class="ghost" hidden>このデッキの共有コードを作る</button>
+    <div class="dtool">
+      <select id="dSel" aria-label="デッキを選ぶ" style="width:auto;min-width:12em;max-width:22em"></select>
+      <button id="dNew" type="button" class="ghost">＋ 新しいデッキ</button>
+      <div class="drop" id="nrDrop" tabindex="0" role="button" aria-label="ニューロンのデッキ画像を読み込む" title="ニューロンで共有したデッキ画像を、この画面のどこかにドロップ・クリックして選ぶ・Ctrl+V で貼り付け">画像から読み込む<input type="file" id="nrFile" accept="image/*" hidden></div>
+      <button id="dShare" type="button" class="ghost" hidden>共有コードを作る</button>
+      <span class="hint" id="dictMsg"></span>
       <span style="flex:1"></span>
-      <label>共有コードで開く<input id="shIn" maxlength="14" placeholder="例：AB12CD34" autocomplete="off" style="width:11em;text-transform:uppercase"></label>
+      <input id="shIn" maxlength="14" placeholder="共有コードで開く" aria-label="共有コードで開く" autocomplete="off" style="width:11em;text-transform:uppercase">
       <button id="shGo" type="button" class="ghost">開く</button>
     </div>
-    <div class="box" id="shOut" hidden></div>
-    <div class="drop" id="nrDrop" tabindex="0" role="button" aria-label="ニューロンのデッキ画像を読み込む">ニューロンで共有したデッキ画像をここにドロップ<br><span class="hint">クリックして選ぶ・Ctrl+V で貼り付けもできます</span><br><span class="hint" id="dictMsg"></span><input type="file" id="nrFile" accept="image/*" hidden></div>
-    <div class="box" id="nrPanel" hidden>
+    <div class="box pop" id="shOut" hidden></div>
+    <div class="modal" id="nrPanel" hidden><div class="box">
       <h2 style="margin:0 0 6px">画像から読み取ったデッキ</h2>
       <p class="hint" id="nrSum"></p>
       <div class="nrgrid" style="margin-top:12px">
@@ -288,16 +381,23 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
         <button type="button" class="ghost" id="nrClose">閉じる</button>
       </div>
       <p class="hint" id="nrMsg" aria-live="polite"></p>
-    </div>
-    <div class="empty" id="dEmpty">まだデッキがありません。「＋ 新しいデッキ」から作れます（マスターデュエル：メイン40〜60枚・EX15枚まで・サイド15枚まで）。</div>
+    </div></div>
+    <div class="empty" id="dEmpty">まだデッキがありません。「＋ 新しいデッキ」から作るか、ニューロンのデッキ画像をこの画面にドロップしてください（マスターデュエル：メイン40〜60枚・EX15枚まで・サイド15枚まで）。</div>
     <div id="dEd" hidden>
       <div class="dhead">
-        <label style="flex:1 1 240px">デッキ名<input id="dName" maxlength="60" placeholder="例：〇〇ビート"></label>
+        <input id="dName" maxlength="60" placeholder="デッキ名（例：〇〇ビート）" aria-label="デッキ名" style="flex:0 1 22em">
         <div class="counts" id="dCounts"></div>
+        <span style="flex:1"></span>
+        <p class="hint" id="dMsg" aria-live="polite"></p>
+        <div class="acts" id="dActs">
+          <button type="button" id="dSave">保存</button>
+          <button type="button" class="ghost" id="dCopy">テキストでコピー</button>
+          <button type="button" class="ghost" id="dRevert">変更を取り消す</button>
+          <span id="dDel"></span>
+        </div>
       </div>
       <div class="dgrid">
-        <div>
-          <div id="dVis"></div>
+        <div class="dcol">
           <div id="dLists"></div>
           <details class="panel2"><summary>テキストからまとめて入力</summary>
             <p class="hint">1行に「枚数 カード名」。<code>#エクストラ</code> <code>#サイド</code> の行のあとはその場所に入ります。</p>
@@ -305,7 +405,12 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
             <div class="acts" style="margin-top:8px"><button type="button" id="dImport">今のリストに追加</button></div>
           </details>
         </div>
-        <aside class="prob">
+        <div class="dcol">
+          <div id="dVis"></div>
+          <h2 class="ch">このデッキの展開ルート</h2>
+          <div id="dCombos"></div>
+        </div>
+        <aside class="prob dcol">
           <h2>初手の確率</h2>
           <div class="seg" id="hSeg" style="margin-bottom:12px"><label><input type="radio" name="hand" value="5" checked>先攻（5枚）</label><label><input type="radio" name="hand" value="6">後攻（6枚）</label></div>
           <div class="rows" id="pTags"></div>
@@ -314,15 +419,6 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
           <p class="hint" style="margin-top:10px">メインデッキの枚数とタグから計算します（超幾何分布）。</p>
         </aside>
       </div>
-      <div class="acts wrap" id="dActs">
-        <button type="button" id="dSave">保存</button>
-        <button type="button" class="ghost" id="dCopy">テキストでコピー</button>
-        <button type="button" class="ghost" id="dRevert">変更を取り消す</button>
-        <span id="dDel"></span>
-      </div>
-      <p class="hint" id="dMsg" aria-live="polite"></p>
-      <h2>このデッキの展開ルート</h2>
-      <div id="dCombos"></div>
     </div>
   </section>
 
@@ -332,7 +428,7 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
       <label style="flex:1 1 200px">検索（カード名・ルート名）<input id="cQ" type="search" placeholder="例：初動の名前"></label>
       <button id="newCombo" type="button">＋ ルートを追加</button>
     </div>
-    <div class="box shOutBox" id="cShOut" hidden></div>
+    <div class="box pop" id="cShOut" hidden></div>
     <form class="panel" id="comboForm" hidden>
       <h2 style="margin:0" id="cfTitle">展開ルートを追加</h2>
       <div class="two">
@@ -818,7 +914,12 @@ function wireNeuron(){
   fi.addEventListener('change',()=>{nrLoad(fi.files[0]);fi.value=''});
   dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
   dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
-  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');nrLoad(e.dataTransfer.files[0])});
+  dz.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('on');nrLoad(e.dataTransfer.files[0])});
+  // an image dropped anywhere on the deck screen is read too
+  const vd=$('#v-deck'),isFile=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+  vd.addEventListener('dragover',e=>{if(isFile(e)){e.preventDefault();vd.classList.add('dropon')}});
+  vd.addEventListener('dragleave',e=>{if(!vd.contains(e.relatedTarget))vd.classList.remove('dropon')});
+  vd.addEventListener('drop',e=>{vd.classList.remove('dropon');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){e.preventDefault();nrLoad(f)}});
   document.addEventListener('paste',e=>{if(st.tab!=='deck')return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();nrLoad(it.getAsFile())}});
   $('#nrList').addEventListener('input',e=>{const t=e.target;if(t.dataset.si!=null&&t.tagName==='INPUT'){const c=nr.secs[+t.dataset.si].cards[+t.dataset.ci];c.name=t.value;c.ai=false;c.dict=false}});
   $('#nrList').addEventListener('click',e=>{const b=e.target.closest('button[data-cand]');if(!b)return;const c=nr.secs[+b.dataset.si].cards[+b.dataset.ci];c.name=b.dataset.cand;c.ai=false;c.dict=false;c.picked=true;nrRender()});
@@ -891,7 +992,7 @@ function Flow(root,opt){
   const edit=!!opt.edit;let f={nodes:[],edges:[]},sel=null,type='ns',seq=0,playT=null,playing=false,drag=null;
   root.classList.add('flw');if(!edit)root.classList.add('view');
   const chip=t=>`<button type="button" class="flt${t[4]?' cost':''}" data-ft="${t[0]}" style="--c:${t[2]}">${t[1]}</button>`;
-  root.innerHTML=(edit?`<div class="flbar"><div class="fltypes" aria-label="矢印の種類"></div><div class="flall" hidden>${FTG.map((g,gi)=>`<div class="flg"><b>${g}</b>${FT.filter(t=>t[3]===gi).map(chip).join('')}</div>`).join('')}<p class="hint" style="color:#a99fbd;margin:0">点線の矢印＝コスト。</p></div><input class="flm" placeholder="選んだ矢印のメモ（例：効果で）" maxlength="60" aria-label="矢印のメモ" hidden><button type="button" class="ghost" data-fa="up" hidden title="この矢印の順番を1つ前に">◀ 順番を前へ</button><button type="button" class="ghost" data-fa="dn" hidden title="この矢印の順番を1つ後に">順番を後へ ▶</button><span class="flsp"></span><button type="button" class="ghost" data-fa="undo" aria-label="元に戻す" title="元に戻す（Ctrl+Z）">↶</button><button type="button" class="ghost" data-fa="redo" aria-label="やり直す" title="やり直す（Ctrl+Y）">↷</button><button type="button" class="ghost" data-fa="zout" aria-label="縮小" title="縮小（Ctrl+ホイール）">－</button><button type="button" class="ghost" data-fa="zin" aria-label="拡大" title="拡大（Ctrl+ホイール）">＋</button><button type="button" class="ghost" data-fa="full">⛶ 全画面</button><button type="button" class="ghost" data-fa="play">▶ 再生</button><button type="button" class="ghost" data-fa="tidy">整列</button><button type="button" class="ghost" data-fa="del" title="Deleteキーでも消せます">選んだものを削除</button><button type="button" class="ghost" data-fa="steps">図から手順を作る</button></div>`:`<div class="flbar"><button type="button" class="ghost" data-fa="play">▶ 再生</button><span class="hint" style="color:#a99fbd">展開図</span><span class="flsp"></span><button type="button" class="ghost" data-fa="zout" aria-label="縮小">－</button><button type="button" class="ghost" data-fa="zin" aria-label="拡大">＋</button><button type="button" class="ghost" data-fa="full">⛶ 全画面</button></div>`)
+  root.innerHTML=(edit?`<div class="flbar"><div class="fltypes" aria-label="矢印の種類"></div><div class="flall" hidden>${FTG.map((g,gi)=>`<div class="flg"><b>${g}</b>${FT.filter(t=>t[3]===gi).map(chip).join('')}</div>`).join('')}<p class="hint" style="color:#8e8e96;margin:0">点線の矢印＝コスト。</p></div><input class="flm" placeholder="選んだ矢印のメモ（例：効果で）" maxlength="60" aria-label="矢印のメモ" hidden><button type="button" class="ghost" data-fa="up" hidden title="この矢印の順番を1つ前に">◀ 順番を前へ</button><button type="button" class="ghost" data-fa="dn" hidden title="この矢印の順番を1つ後に">順番を後へ ▶</button><span class="flsp"></span><button type="button" class="ghost" data-fa="undo" aria-label="元に戻す" title="元に戻す（Ctrl+Z）">↶</button><button type="button" class="ghost" data-fa="redo" aria-label="やり直す" title="やり直す（Ctrl+Y）">↷</button><button type="button" class="ghost" data-fa="zout" aria-label="縮小" title="縮小（Ctrl+ホイール）">－</button><button type="button" class="ghost" data-fa="zin" aria-label="拡大" title="拡大（Ctrl+ホイール）">＋</button><button type="button" class="ghost" data-fa="full">⛶ 全画面</button><button type="button" class="ghost" data-fa="play">▶ 再生</button><button type="button" class="ghost" data-fa="tidy">整列</button><button type="button" class="ghost" data-fa="del" title="Deleteキーでも消せます">選んだものを削除</button><button type="button" class="ghost" data-fa="steps">図から手順を作る</button></div>`:`<div class="flbar"><button type="button" class="ghost" data-fa="play">▶ 再生</button><span class="hint" style="color:#8e8e96">展開図</span><span class="flsp"></span><button type="button" class="ghost" data-fa="zout" aria-label="縮小">－</button><button type="button" class="ghost" data-fa="zin" aria-label="拡大">＋</button><button type="button" class="ghost" data-fa="full">⛶ 全画面</button></div>`)
     +`<div class="flmain">${edit?'<div class="flpal"></div>':''}<div class="flcv" tabindex="0" aria-label="展開図"><div class="flsz"><div class="flin"><svg></svg></div></div></div></div>${edit?'<p class="hint flh"></p>':''}`;
   const cv=root.querySelector('.flcv'),sz=root.querySelector('.flsz'),inn=root.querySelector('.flin'),svg=inn.querySelector('svg'),pal=root.querySelector('.flpal'),playB=root.querySelector('[data-fa=play]');
   const node=k=>f.nodes.find(n=>n.k===k);
@@ -955,7 +1056,7 @@ function Flow(root,opt){
   function paintPal(){
     if(!pal)return;const d=opt.deck&&opt.deck(),seen=new Set(),cards=[];
     if(d)for(const k of ['main','extra'])for(const x of cleanList(d[k])){const n=x.n.trim();if(n&&!seen.has(n)){seen.add(n);cards.push({n,img:x.img})}}
-    pal.innerHTML=`<input class="flfree" placeholder="検索・名前で追加" list="allCards" maxlength="80" aria-label="カードを検索、またはカード名で追加">`+(cards.length?cards.map(c=>`<button type="button" draggable="true" title="押すと追加・図にドラッグして置けます" data-fc="${esc(c.n)}" class="${c.img?'':'nt'}">${c.img?`<img src="${c.img}" alt="">`:''}${esc(c.n)}</button>`).join(''):'<p class="hint" style="color:#a99fbd;padding:4px">デッキを選ぶと、ここにカードが並びます。</p>');
+    pal.innerHTML=`<input class="flfree" placeholder="検索・名前で追加" list="allCards" maxlength="80" aria-label="カードを検索、またはカード名で追加">`+(cards.length?cards.map(c=>`<button type="button" draggable="true" title="押すと追加・図にドラッグして置けます" data-fc="${esc(c.n)}" class="${c.img?'':'nt'}">${c.img?`<img src="${c.img}" alt="">`:''}${esc(c.n)}</button>`).join(''):'<p class="hint" style="color:#8e8e96;padding:4px">デッキを選ぶと、ここにカードが並びます。</p>');
   }
   function addCard(name,dx,dy){
     name=String(name||'').trim().slice(0,80);if(!name)return;
