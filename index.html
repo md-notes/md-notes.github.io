@@ -369,6 +369,26 @@ html.obs .side,html.obs main,html.obs .note{display:none!important}
 .cdsel.un{border-color:#f5c542;color:#f5c542}
 .linkc{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .linkc label{flex:1 1 220px}
+/* walkthrough */
+.tourbtn{display:flex;gap:10px;align-items:center;justify-content:flex-start;margin:0 0 -6px;padding:0 10px;min-height:38px;color:var(--mut);border-color:transparent;font-size:14px;margin-top:auto}
+.tourbtn b{width:18px;height:18px;border:1.6px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.tourbtn:hover{color:var(--ink)}
+.side .tourbtn+.acct{margin-top:0}
+#tour{position:fixed;inset:0;z-index:200}
+#tour .tbk{position:absolute;inset:0}
+#tour .thi{position:fixed;border-radius:10px;box-shadow:0 0 0 2px var(--acc),0 0 0 9999px rgba(0,0,0,.66);transition:all .25s ease;pointer-events:none}
+#tour.center .thi{box-shadow:0 0 0 9999px rgba(0,0,0,.66)}
+#tour .tcard{position:fixed;width:min(360px,calc(100vw - 24px));background:#17171a;border:1px solid #3a3a41;border-radius:12px;padding:16px 16px 12px;box-shadow:0 16px 48px #000c;transition:left .25s ease,top .25s ease}
+#tour.center .tcard{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+#tour.bottom .tcard{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}
+#tour .tstep{margin:0 0 4px;font-size:12px;color:var(--mut);font-weight:700}
+#tour h3{margin:0 0 8px;font-size:17px}
+#tour .ttx{margin:0 0 14px;font-size:14px;line-height:1.7;color:#d4d4d8}
+#tour .ttx b{color:var(--ink)}
+#tour .tacts{display:flex;gap:6px}
+#tour .tacts button{min-height:34px;font-size:13px}
+@media(prefers-reduced-motion:reduce){#tour .thi,#tour .tcard{transition:none}}
+@media(max-width:800px){.tourbtn{margin:0;padding:0 8px;flex:none}.tourbtn span{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -381,6 +401,7 @@ html.obs .side,html.obs main,html.obs .note{display:none!important}
     <a href="#combos" data-t="combos"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.5 8l4.3 7.8M17.5 8l-4.3 7.8"/></svg><span>展開ルート</span></a>
     <a href="#record" data-t="record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>対戦を記録</span></a>
   </nav>
+  <button type="button" class="ghost tourbtn" id="tourBtn" title="使い方をもう一度見る"><b>?</b><span>使い方</span></button>
   <div class="acct" id="acct" aria-live="polite"></div>
 </aside>
 <script>if(/\/preview\//.test(location.pathname))document.getElementById('pvBadge').hidden=false</script>
@@ -1466,6 +1487,58 @@ $('#comboList').addEventListener('change',async e=>{const s=e.target.closest('se
 $('#dCombos').addEventListener('click',async e=>{const b=e.target.closest('button[data-linkc]');if(!b)return;const sel=$('#dLinkSel');if(!sel||!sel.value)return;
   const c=combos.find(x=>x.id===sel.value);b.disabled=true;if(await linkCombo(sel.value,b.dataset.linkc))$('#dMsg').textContent=`「${c?c.title:'展開ルート'}」をこのデッキに紐付けました。`;b.disabled=false});
 initForm();wireDeck();wireNeuron();route();renderLists();render();
+// ---------- first-visit walkthrough (also from 「使い方」 in the sidebar) ----------
+const TOUR=[
+  {t:'ようこそ',x:'マスターデュエルの「デッキ」「展開ルート」「対戦結果」をまとめて記録して、勝率や初手の確率を自動で出すノートです。<br>1分ほどで使い方を案内します。'},
+  {sel:'#acct',t:'まずはログイン',x:'左下の「Googleでログイン」からログインすると記録を保存できます。<br>記録は自分だけが見られます。'},
+  {tab:'deck',sel:'#v-deck .dtool',t:'① デッキを作る',x:'「＋ 新しいデッキ」で作るか、マスターデュエル ニューロンの<b>デッキ画像をこの画面にドロップ</b>するとカードを自動で読み取ります。<br>カードに「初動」「手札誘発」などのタグを付けると、<b>初手で引ける確率</b>が右側に出ます。'},
+  {tab:'combos',sel:'#newCombo',t:'② 展開ルートを登録',x:'「＋ ルートを追加」で展開ルートを登録します。カードを矢印でつなぐ<b>展開図</b>も描けます。<br>各ルートの左上のデッキ欄で、デッキと<b>紐づけ</b>られます。「共有」でコードを作って人に送ることもできます。'},
+  {tab:'record',sel:'#matchForm .rbtns',alt:'#v-record',t:'③ 対戦を記録',x:'1試合ごとに、<b>コインの表／裏</b>を押して、<b>「勝ち」か「負け」</b>を押すだけ。先攻・後攻はコインに合わせて自動で切り替わります。<br>キーボードの 1・2（コイン）、W・L（勝ち・負け）でも記録できます。'},
+  {tab:'record',sel:'#obsBox',t:'④ 配信に出す（使う人だけ）',x:'「配信用のURLを作る」を押して、OBS の「ブラウザ」ソースに貼ると、総対戦数・勝率・コイン・先攻／後攻の勝率が配信画面に出ます。'},
+  {tab:'stats',sel:'#v-stats .hero',t:'⑤ 勝率を見る',x:'記録した対戦は、ここに自動でまとまります。デッキや対戦モードで絞り込んだり、相手デッキ別の勝率も見られます。<br>この案内は左の「使い方」からいつでも見直せます。'}
+];
+let tourI=-1;
+function tourEl(){
+  if(!$('#tour'))document.body.insertAdjacentHTML('beforeend','<div id="tour" hidden><div class="tbk"></div><div class="thi"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tourT"><p class="tstep"></p><h3 id="tourT"></h3><p class="ttx"></p><div class="tacts"><button type="button" class="ghost" data-tour="skip">スキップ</button><span style="flex:1"></span><button type="button" class="ghost" data-tour="prev">戻る</button><button type="button" data-tour="next">次へ</button></div></div></div>');
+  return $('#tour');
+}
+function tourOpen(i=0){tourI=i;const o=tourEl();o.hidden=false;tourShow();o.querySelector('[data-tour=next]').focus()}
+function tourClose(){const o=$('#tour');if(o)o.hidden=true;tourI=-1;try{localStorage.setItem('dn-tour','1')}catch(_){}}
+function tourShow(){
+  const s=TOUR[tourI],o=$('#tour');if(!s||!o)return;
+  const sw=!!(s.tab&&st.tab!==s.tab);if(sw){location.hash=s.tab;route()}
+  o.querySelector('.tstep').textContent=`${tourI+1} / ${TOUR.length}`;
+  o.querySelector('#tourT').textContent=s.t;o.querySelector('.ttx').innerHTML=s.x;
+  o.querySelector('[data-tour=prev]').hidden=tourI===0;
+  o.querySelector('[data-tour=next]').textContent=tourI===TOUR.length-1?'はじめる':'次へ';
+  const place=()=>{if(TOUR[tourI]!==s)return;
+    const vis=e=>e&&e.getClientRects().length&&e.offsetParent!==null;
+    let el=s.sel&&document.querySelector(s.sel);if(!vis(el))el=s.alt&&document.querySelector(s.alt);if(!vis(el))el=null;
+    if(el)el.scrollIntoView({block:'center',inline:'nearest'});
+    tourPlace(el);
+  };setTimeout(place,sw?120:0);setTimeout(place,sw?450:250);
+}
+function tourPlace(el){
+  const o=$('#tour');if(!o||o.hidden)return;const hi=o.querySelector('.thi'),cd=o.querySelector('.tcard'),W=innerWidth,H=innerHeight;
+  if(!el){hi.style.cssText='left:50%;top:50%;width:0;height:0';o.classList.add('center');cd.style.left=cd.style.top='';return}
+  o.classList.remove('center');
+  const r=el.getBoundingClientRect(),p=6,top=Math.max(4,r.top-p),left=Math.max(4,r.left-p),w=Math.min(W-8,r.width+p*2),h=Math.min(H-8,r.height+p*2);
+  hi.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${h}px`;
+  if(W<600){cd.style.left='';cd.style.top='';o.classList.add('bottom');return}
+  o.classList.remove('bottom');
+  const cw=cd.offsetWidth,ch=cd.offsetHeight;
+  let x=Math.min(Math.max(12,left),W-cw-12),y=top+h+12;
+  if(y+ch>H-12){y=top-ch-12;if(y<12){y=Math.min(H-ch-12,Math.max(12,top));x=left+w+12+cw<W?left+w+12:Math.max(12,left-cw-12)}}
+  cd.style.left=x+'px';cd.style.top=y+'px';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;const a=b.dataset.tour;
+  if(a==='skip')tourClose();else if(a==='prev'&&tourI>0){tourI--;tourShow()}else if(a==='next'){if(tourI>=TOUR.length-1)tourClose();else{tourI++;tourShow()}}});
+document.addEventListener('keydown',e=>{if(tourI<0)return;if(e.key==='Escape')tourClose();else if(e.key==='ArrowRight'){e.preventDefault();$('#tour [data-tour=next]').click()}else if(e.key==='ArrowLeft'&&tourI>0){e.preventDefault();tourI--;tourShow()}},true);
+addEventListener('resize',()=>{if(tourI>=0)tourShow()});
+$('#tourBtn').addEventListener('click',()=>tourOpen(0));
+// first visit only; not on the OBS overlay or when opening a shared link
+{const q=new URLSearchParams(location.search);let seen=false;try{seen=!!localStorage.getItem('dn-tour')}catch(_){}
+  if(!seen&&!q.get('obs')&&!q.get('s'))setTimeout(()=>tourOpen(0),700)}
 
 // ---------- share a deck and its routes by code (shares/<code>, readable by anyone who has the code) ----------
 let fsRef=null,shData=null;
