@@ -1487,7 +1487,7 @@ $('#comboList').addEventListener('change',async e=>{const s=e.target.closest('se
 $('#dCombos').addEventListener('click',async e=>{const b=e.target.closest('button[data-linkc]');if(!b)return;const sel=$('#dLinkSel');if(!sel||!sel.value)return;
   const c=combos.find(x=>x.id===sel.value);b.disabled=true;if(await linkCombo(sel.value,b.dataset.linkc))$('#dMsg').textContent=`「${c?c.title:'展開ルート'}」をこのデッキに紐付けました。`;b.disabled=false});
 initForm();wireDeck();wireNeuron();route();renderLists();render();
-// ---------- first-visit walkthrough (also from 「使い方」 in the sidebar) ----------
+// ---------- walkthrough, opened from 「使い方」 in the sidebar ----------
 const TOUR=[
   {t:'ようこそ',x:'マスターデュエルの「デッキ」「展開ルート」「対戦結果」をまとめて記録して、勝率や初手の確率を自動で出すノートです。<br>1分ほどで使い方を案内します。'},
   {sel:'#acct',t:'まずはログイン',x:'左下の「Googleでログイン」からログインすると記録を保存できます。<br>記録は自分だけが見られます。'},
@@ -1536,9 +1536,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if
 document.addEventListener('keydown',e=>{if(tourI<0)return;if(e.key==='Escape')tourClose();else if(e.key==='ArrowRight'){e.preventDefault();$('#tour [data-tour=next]').click()}else if(e.key==='ArrowLeft'&&tourI>0){e.preventDefault();tourI--;tourShow()}},true);
 addEventListener('resize',()=>{if(tourI>=0)tourShow()});
 $('#tourBtn').addEventListener('click',()=>tourOpen(0));
-// first visit only; not on the OBS overlay or when opening a shared link
-{const q=new URLSearchParams(location.search);let seen=false;try{seen=!!localStorage.getItem('dn-tour')}catch(_){}
-  if(!seen&&!q.get('obs')&&!q.get('s'))setTimeout(()=>tourOpen(0),700)}
 
 // ---------- share a deck and its routes by code (shares/<code>, readable by anyone who has the code) ----------
 let fsRef=null,shData=null;
