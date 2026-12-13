@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>デュエル展開・勝率ノート</title>
-<script>if(/[?&]obs=/.test(location.search))document.documentElement.classList.add("obs")</script>
+<script>if(/[?&]obs=/.test(location.search))document.documentElement.classList.add("obs");else{try{if(localStorage.getItem("dn-theme")==="light")document.documentElement.classList.add("light")}catch(_){}}</script>
 <style>
 /* Black, plain, functional: neutral greys, one green for wins / one red for losses, a left sidebar for the views,
    and the main area using the full width of the window. */
@@ -217,15 +217,15 @@ form.panel{background:var(--card);border:1px solid var(--line);border-radius:14p
 input,select,textarea{border:1px solid var(--line);border-radius:8px;min-height:38px;padding:7px 10px;font-size:14px}
 input:hover,select:hover,textarea:hover{border-color:#3a3a41}
 label{font-size:13px;color:var(--mut)}
-button{background:var(--acc);color:#0b0b0c;min-height:38px;padding:0 14px;font-size:14px;border-radius:8px;transition:background .12s,border-color .12s}
-button:hover:not(:disabled){background:#fff}
+button{background:var(--acc);color:var(--acc-ink,#0b0b0c);min-height:38px;padding:0 14px;font-size:14px;border-radius:8px;transition:background .12s,border-color .12s}
+button:hover:not(:disabled){background:var(--acc-hov,#fff)}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button.ghost:hover:not(:disabled){background:var(--hov);border-color:#3a3a41}
 button.danger{background:var(--ve);color:#fff}
 .seg{gap:4px}
 .seg label{min-height:34px;padding:0 12px;font-size:13px;border:1px solid var(--line);border-radius:7px;color:var(--mut);font-weight:700}
 .seg label:hover{color:var(--ink)}
-.seg label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#0b0b0c}
+.seg label:has(input:checked){background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#0b0b0c)}
 .bar{margin-bottom:16px;gap:12px}
 h2{font-size:15px;margin:0 0 12px;letter-spacing:.01em}
 .hint{font-size:12px}
@@ -397,6 +397,34 @@ html.obs .side,html.obs main,html.obs .note{display:none!important}
 .dchips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 .dchips span{font:700 12px/1 ui-monospace,Consolas,monospace;padding:5px 7px;border-radius:6px;background:var(--field);border:1px solid var(--line)}
 #dcDelta h2{margin-top:18px}
+/* white theme (switched from the sidebar; remembered in this browser) */
+html.light{color-scheme:light;--bg:#f6f6f7;--side:#eeeef0;--ink:#18181b;--mut:#63636c;--line:#dedee3;--card:#fff;--field:#f3f3f5;--hov:#e9e9ec;
+  --vi:#d4d4d8;--vi2:#27272a;--te:#14996a;--ve:#d9413c;--acc:#18181b;--acc-ink:#fff;--acc-hov:#3f3f46}
+html.light ::selection{background:#d4d4d8}
+html.light input:hover,html.light select:hover,html.light textarea:hover,html.light button.ghost:hover:not(:disabled){border-color:#bdbdc4}
+html.light .note{background:#fdf1f0;border-color:#f1cfcd}
+html.light .chip,html.light .cands button,html.light .cdsel{background:#ebebee}
+html.light .chip.s{background:#dcf2e9;color:#0d7a52}
+html.light .track{background:#e6e6ea}
+html.light ol.chain li::before{background:#e4e4e7}
+html.light .drop{border-color:#bdbdc4}
+html.light .part{border-top-color:#a1a1aa}
+html.light #v-deck .dcol{scrollbar-color:#d0d0d6 transparent}
+html.light .pop,html.light .modal>.box,html.light #shView{border-color:#d4d4d8}
+html.light .pop{box-shadow:0 12px 40px #0002}
+html.light kbd{background:#fff;border-color:#cfcfd5}
+html.light .rb kbd{background:#0002;border-color:#0003;color:inherit}
+html.light .rb.win{color:#fff}
+html.light .rb.win:hover:not(:disabled){background:#10855b}
+html.light .rb.lose{color:#fff}
+html.light .rb.lose:hover:not(:disabled){background:#bf3530}
+html.light .seg.big label.ct:has(input:checked){background:#6b7385;border-color:#6b7385;color:#fff}
+html.light #tour .tcard{background:#fff;border-color:#d4d4d8;box-shadow:0 16px 48px #0003}
+html.light #tour .ttx{color:#3f3f46}
+html.light #tour .thi{box-shadow:0 0 0 2px var(--acc),0 0 0 9999px rgba(0,0,0,.45)}
+html.light #tour.center .thi{box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+#themeBtn .ti{border:0;font-size:15px}
+#themeBtn+.tourbtn{margin-top:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -409,6 +437,7 @@ html.obs .side,html.obs main,html.obs .note{display:none!important}
     <a href="#combos" data-t="combos"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.5 8l4.3 7.8M17.5 8l-4.3 7.8"/></svg><span>展開ルート</span></a>
     <a href="#record" data-t="record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>対戦を記録</span></a>
   </nav>
+  <button type="button" class="ghost tourbtn" id="themeBtn" aria-pressed="false" title="画面の色を切り替える"><b class="ti">◐</b><span>白い画面にする</span></button>
   <button type="button" class="ghost tourbtn" id="tourBtn" title="使い方をもう一度見る"><b>?</b><span>使い方</span></button>
   <div class="acct" id="acct" aria-live="polite"></div>
 </aside>
@@ -1522,6 +1551,10 @@ $('#comboList').addEventListener('change',async e=>{const s=e.target.closest('se
 $('#dCombos').addEventListener('click',async e=>{const b=e.target.closest('button[data-linkc]');if(!b)return;const sel=$('#dLinkSel');if(!sel||!sel.value)return;
   const c=combos.find(x=>x.id===sel.value);b.disabled=true;if(await linkCombo(sel.value,b.dataset.linkc))$('#dMsg').textContent=`「${c?c.title:'展開ルート'}」をこのデッキに紐付けました。`;b.disabled=false});
 initForm();wireDeck();wireNeuron();route();renderLists();render();
+// ---------- white / black screen ----------
+function themeSync(){const L=document.documentElement.classList.contains('light'),b=$('#themeBtn');b.setAttribute('aria-pressed',String(L));b.querySelector('span').textContent=L?'黒い画面にする':'白い画面にする'}
+$('#themeBtn').addEventListener('click',()=>{const L=document.documentElement.classList.toggle('light');try{localStorage.setItem('dn-theme',L?'light':'dark')}catch(_){}themeSync();if(typeof drawRate==='function')drawRate()});
+themeSync();
 // ---------- walkthrough, opened from 「使い方」 in the sidebar ----------
 const TOUR=[
   {t:'ようこそ',x:'マスターデュエルの「デッキ」「展開ルート」「対戦結果」をまとめて記録して、勝率や初手の確率を自動で出すノートです。<br>1分ほどで使い方を案内します。'},
