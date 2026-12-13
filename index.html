@@ -425,6 +425,28 @@ html.light #tour .thi{box-shadow:0 0 0 2px var(--acc),0 0 0 9999px rgba(0,0,0,.4
 html.light #tour.center .thi{box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
 #themeBtn .ti{border:0;font-size:15px}
 #themeBtn+.tourbtn{margin-top:0}
+/* white OBS display (?c=w) */
+.ov.w{color:#18181b;background:rgba(255,255,255,.9);border-color:rgba(0,0,0,.1);text-shadow:none}
+.ov.w .ot,.ov.w .oc i{color:#52525b}.ov.w .oc span{color:#63636c}
+.ov.w .oc{border-left-color:rgba(0,0,0,.1)}.ov.w.card .oc{border-top-color:rgba(0,0,0,.08)}
+.ov.w .oc.hl b{color:#0f8a5f}
+.ov.w .orec u{background:#14996a;color:#fff}.ov.w .orec u.L{background:#d9413c;color:#fff}.ov.w .orec u.D{background:#a1a1aa}
+/* flow chart in the white theme */
+html.light .flw{border-color:#dedee3;background:#fafafa;color:#18181b}
+html.light .flbar{border-bottom-color:#dedee3;background:#f1f1f3}
+html.light .flbar button.ghost{color:#3f3f46;border-color:#cfcfd5}
+html.light .flt{color:#3f3f46}
+html.light .flt.on,html.light .fll.sel{color:#fff}
+html.light .flmore{background:#e4e4e7!important;color:#27272a!important}
+html.light .flall{border-color:#dedee3;background:#fff}
+html.light .flm,html.light .flpal button,html.light .flpal input{background:#fff;color:#18181b;border-color:#d4d4d8}
+html.light .flpal{border-right-color:#dedee3}
+html.light .flcv{background-image:radial-gradient(#d4d4d8 1px,transparent 1px)}
+html.light .fli{border-color:#cfcfd5;background:#e9e9ec;box-shadow:0 3px 10px #0002}
+html.light .flh2{border-color:#fafafa}
+html.light .fll{background:#fff}
+html.light .flh{color:#63636c;border-top-color:#dedee3}
+@media(max-width:600px){html.light .flpal{border-bottom-color:#dedee3}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -630,6 +652,7 @@ html.light #tour.center .thi{box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
         <h2>OBS で配信に表示</h2>
         <p class="hint">OBS の「ソース」→「＋」→「ブラウザ」で、下のURLを貼り付けると、この集計が配信画面に出ます。記録するたびに自動で更新されます（ログインは不要。表示されるのは数字だけで、対戦の中身は出ません）。</p>
         <div class="seg sm" id="obsLay" style="margin:10px 0"><label><input type="radio" name="ol" value="bar" checked>横長（画面の上・下に）</label><label><input type="radio" name="ol" value="card">縦長（画面の横に）</label></div>
+        <div class="seg sm" id="obsCol" style="margin:-4px 0 10px"><label><input type="radio" name="oc" value="dark" checked>黒</label><label><input type="radio" name="oc" value="light">白</label></div>
         <div id="obsPrev" class="obsprev"></div>
         <div id="obsUrlBox"></div>
         <p class="hint" id="obsMsg" aria-live="polite"></p>
@@ -1491,10 +1514,10 @@ function sumCells(S){
 const cleanSum=d=>{const n=v=>Number.isFinite(+v)?Math.max(0,Math.round(+v)):0,p=v=>v==null||v===''||!Number.isFinite(+v)?null:Math.max(0,Math.min(100,Math.round(+v)));
   return{n:n(d.n),W:n(d.W),L:n(d.L),D:n(d.D),p:p(d.p),fW:n(d.fW),fL:n(d.fL),fp:p(d.fp),sW:n(d.sW),sL:n(d.sL),sp:p(d.sp),cn:n(d.cn),ch:n(d.ch),cp:p(d.cp),
     recent:(Array.isArray(d.recent)?d.recent:[]).slice(0,10).map(r=>['W','L','D'].includes(r)?r:'D'),title:String(d.title||'').slice(0,40)}};
-function obsHtml(S,lay,title){
+function obsHtml(S,lay,title,col){
   const c=(l,v,sub,cls='')=>`<div class="oc ${cls}"><span>${l}</span><b>${v}</b>${sub?`<i>${sub}</i>`:''}</div>`;
   const rec=(S.recent||[]).map(r=>`<u class="${r}">${r==='W'?'勝':r==='L'?'負':'分'}</u>`).join('');
-  return `<div class="ov ${lay==='card'?'card':'bar'}">${title?`<div class="ot">${esc(title)}</div>`:''}<div class="ocs">${c('総対戦数',S.n,`${S.W}勝${S.L}敗${S.D?S.D+'分':''}`)}${c('勝率',pctTxt(S.p),'','hl')}${c('コイン表',pctTxt(S.cp),S.cn?`表${S.ch}・裏${S.cn-S.ch}`:'')}${c('先攻勝率',pctTxt(S.fp),`${S.fW}勝${S.fL}敗`)}${c('後攻勝率',pctTxt(S.sp),`${S.sW}勝${S.sL}敗`)}</div>${rec?`<div class="orec">${rec}</div>`:''}</div>`;
+  return `<div class="ov ${lay==='card'?'card':'bar'}${col==='light'?' w':''}">${title?`<div class="ot">${esc(title)}</div>`:''}<div class="ocs">${c('総対戦数',S.n,`${S.W}勝${S.L}敗${S.D?S.D+'分':''}`)}${c('勝率',pctTxt(S.p),'','hl')}${c('コイン表',pctTxt(S.cp),S.cn?`表${S.ch}・裏${S.cn-S.ch}`:'')}${c('先攻勝率',pctTxt(S.fp),`${S.fW}勝${S.fL}敗`)}${c('後攻勝率',pctTxt(S.sp),`${S.sW}勝${S.sL}敗`)}</div>${rec?`<div class="orec">${rec}</div>`:''}</div>`;
 }
 // settings live in users/<uid>/items/obs so every device shares one overlay URL; the numbers go to live/<code>, readable by whoever has the URL
 let obsCfg=null,obsLast='',obsTimer=null;
@@ -1517,23 +1540,25 @@ function obsPublish(){
   },600);
 }
 setInterval(()=>{if(cfgNow().range==='today')renderRecord()},5*60*1000);
-const obsUrl=(code,lay)=>location.origin+location.pathname+'?obs='+code+(lay==='card'?'&l=card':'');
+const obsUrl=(code,lay,col)=>location.origin+location.pathname+'?obs='+code+(lay==='card'?'&l=card':'')+(col==='light'?'&c=w':'');
 function renderRecSide(){
-  const c=cfgNow(),lay=prefs.ol==='card'?'card':'bar';
+  const c=cfgNow(),lay=prefs.ol==='card'?'card':'bar',col=prefs.oc==='light'?'light':'dark';
+  for(const r of document.querySelectorAll('#obsCol input'))r.checked=r.value===col;
   for(const r of document.querySelectorAll('#rRange input'))r.checked=r.value===c.range;
   for(const r of document.querySelectorAll('#obsLay input'))r.checked=r.value===lay;
   const S=summ(matches.filter(m=>inRange(m,c)));
   $('#rSum').innerHTML=sumCells(S);
   $('#rSince').innerHTML=c.range==='since'?`${c.since?new Date(c.since).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' から数えています。':''}<button type="button" class="ghost" data-since style="min-height:30px;font-size:12px;margin-left:6px">今から数え直す</button>`:'';
-  $('#obsPrev').innerHTML=obsHtml(S,lay,RANGES[c.range]+'の戦績');
+  $('#obsPrev').innerHTML=obsHtml(S,lay,RANGES[c.range]+'の戦績',col);
   $('#obsUrlBox').innerHTML=!me?'<p class="hint">ログインすると配信用のURLを作れます。</p>':c.code
-    ?`<div class="urlrow"><input readonly value="${esc(obsUrl(c.code,lay))}" aria-label="OBS用のURL" onfocus="this.select()"><button type="button" data-shcopy="${esc(obsUrl(c.code,lay))}">URLをコピー</button></div>
+    ?`<div class="urlrow"><input readonly value="${esc(obsUrl(c.code,lay,col))}" aria-label="OBS用のURL" onfocus="this.select()"><button type="button" data-shcopy="${esc(obsUrl(c.code,lay,col))}">URLをコピー</button></div>
       <p class="hint">OBS のブラウザソースの大きさ：${lay==='card'?'幅 300・高さ 470':'幅 1280・高さ 150'}。背景は透明です。<button type="button" class="ghost" data-obsnew style="min-height:28px;font-size:12px;margin-left:6px">URLを作り直す</button></p>`
     :`<button type="button" data-obsnew>配信用のURLを作る</button>`;
   obsPublish();
 }
 $('#rRange').addEventListener('change',e=>{const r=e.target.value;cfgSave({range:r,since:r==='since'&&!cfgNow().since?Date.now():cfgNow().since})});
 $('#obsLay').addEventListener('change',e=>{prefs.ol=e.target.value;savePrefs();renderRecSide()});
+$('#obsCol').addEventListener('change',e=>{prefs.oc=e.target.value;savePrefs();renderRecSide()});
 $('#v-record').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-since'))cfgSave({since:Date.now()});
@@ -1541,10 +1566,10 @@ $('#v-record').addEventListener('click',e=>{
 });
 // overlay mode: ?obs=<code> shows only the numbers, on a transparent background, for an OBS browser source
 function startObs(fs,code){
-  const lay=new URLSearchParams(location.search).get('l')==='card'?'card':'bar',v=$('#obsView'),k=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);
-  const msg=t=>`<div class="ov ${lay}"><div class="ot">${t}</div></div>`;
+  const q=new URLSearchParams(location.search),col=q.get('c')==='w'?'light':'dark',lay=q.get('l')==='card'?'card':'bar',v=$('#obsView'),k=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);
+  const msg=t=>`<div class="ov ${lay}${col==='light'?' w':''}"><div class="ot">${t}</div></div>`;
   v.innerHTML=msg('読み込み中…');
-  fs.collection('live').doc(k).onSnapshot(s=>{if(!s.exists){v.innerHTML=msg('まだ記録がありません');return}const S=cleanSum(s.data()||{});v.innerHTML=obsHtml(S,lay,S.title)},
+  fs.collection('live').doc(k).onSnapshot(s=>{if(!s.exists){v.innerHTML=msg('まだ記録がありません');return}const S=cleanSum(s.data()||{});v.innerHTML=obsHtml(S,lay,S.title,col)},
     ()=>{v.innerHTML=msg('読み込めません（URLを確かめてください）')});
 }
 $('#comboList').addEventListener('change',async e=>{const s=e.target.closest('select[data-cdeck]');if(!s||!s.value)return;s.disabled=true;if(await linkCombo(s.dataset.cdeck,s.value))note('');s.disabled=false});
