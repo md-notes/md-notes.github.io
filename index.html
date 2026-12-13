@@ -365,6 +365,10 @@ html.obs,html.obs body{background:transparent!important}
 .ov.card .orec{gap:3px}.ov.card .orec u{width:21px;height:21px}
 html.obs body{display:block;min-height:0;padding:6px}
 html.obs .side,html.obs main,html.obs .note{display:none!important}
+.cdsel{width:auto;max-width:16em;min-height:28px;padding:2px 8px;font-size:12px;font-weight:700;border-radius:999px;background:#1f1f23}
+.cdsel.un{border-color:#f5c542;color:#f5c542}
+.linkc{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.linkc label{flex:1 1 220px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -689,7 +693,7 @@ function renderCombos(){
   $('#comboList').innerHTML=list.map(c=>{
     const t=tally(matches.filter(m=>m.combo===c.id));
     const st0=starters(c),cd=comboDeck(c);
-    return `<article class="combo"><div class="chips"><span class="chip">${esc(deckName(c))}${cd?'':'（デッキ未登録）'}</span>${st0.map(s=>{const im=cardImg(cd,s);return `<span class="chip s">${im?`<img src="${im}" alt="">`:''}初動：${esc(s)}</span>`}).join('')}</div>
+    return `<article class="combo"><div class="chips">${canWrite&&mine(c)?deckPick(c,cd):`<span class="chip">${esc(deckName(c))}${cd?'':'（デッキ未登録）'}</span>`}${st0.map(s=>{const im=cardImg(cd,s);return `<span class="chip s">${im?`<img src="${im}" alt="">`:''}初動：${esc(s)}</span>`}).join('')}</div>
     <h3>${esc(c.title)}</h3>
     ${stepsBlock(c)}
     ${c.endboard||c.interrupts!=null&&c.interrupts!==''?`<div class="end">最終盤面：${esc(c.endboard)}${c.interrupts!=null&&c.interrupts!==''?`　<b>妨害 ${esc(c.interrupts)}</b>`:''}</div>`:''}
@@ -768,6 +772,21 @@ function deckFor(name){return decks.find(d=>d.name===name)}
 // a combo is linked to a saved deck by id (follows renames); older combos fall back to the deck name
 const comboDeck=c=>(c.deckId&&decks.find(d=>d.id===c.deckId))||deckFor(c.deck);
 const deckName=c=>{const d=comboDeck(c);return String(d?d.name:c.deck||'')};
+// link a route to a deck in one step (on the route card, and from the deck screen)
+const sortedDecks=()=>[...decks].sort((a,b)=>String(a.name).localeCompare(String(b.name),'ja'));
+function deckPick(c,cd){
+  return `<select class="cdsel${cd?'':' un'}" data-cdeck="${esc(c.id)}" aria-label="このルートのデッキ" title="このルートを紐付けるデッキ">${cd?'':`<option value="" selected>${esc(c.deck||'デッキ未登録')}（紐付けなし）</option>`}${sortedDecks().map(d=>`<option value="${esc(d.id)}"${cd&&cd.id===d.id?' selected':''}>${esc(d.name||'名前なし')}</option>`).join('')}</select>`;
+}
+function linkPick(cur,rel){
+  const ids=new Set(rel.map(c=>c.id)),others=combos.filter(c=>!ids.has(c.id)&&mine(c)).sort((a,b)=>(comboDeck(a)?1:0)-(comboDeck(b)?1:0)||String(a.title).localeCompare(String(b.title),'ja'));
+  if(!others.length)return '';
+  return `<div class="linkc"><label>ほかの展開ルートをこのデッキに紐付ける<select id="dLinkSel">${others.map(c=>{const d=comboDeck(c);return `<option value="${esc(c.id)}">${esc(c.title||'展開ルート')}（${d?'今：'+esc(d.name):'デッキ未登録'}）</option>`}).join('')}</select></label><button type="button" data-linkc="${esc(cur.id)}">紐付ける</button></div>`;
+}
+async function linkCombo(cid,did){
+  const c=combos.find(x=>x.id===cid),d=decks.find(x=>x.id===did);if(!c||!myCol)return false;
+  const {id,...data}=c;
+  try{await myCol.doc(cid).set({...data,deck:d?String(d.name):String(c.deck||''),deckId:d?d.id:'',edited:Date.now()});return true}catch(e){fail(e);return false}
+}
 const starters=c=>String(c.starter||'').split(/[、,，]/).map(s=>s.trim()).filter(Boolean);
 function cardImg(d,name){if(!d)return '';for(const k of ['main','extra','side'])for(const x of (Array.isArray(d[k])?d[k]:[]))if(String(x.n||'').trim()===name&&okImg(x.img))return x.img;return ''}
 const combosOf=d=>combos.filter(c=>c.deckId?c.deckId===d.id:c.deck===d.name);
@@ -822,6 +841,7 @@ function renderDeck(){
     ${stepsBlock(c)}
     ${c.endboard?`<div class="end">最終盤面：${esc(c.endboard)}</div>`:''}
     ${canWrite?`<div class="acts"><button type="button" class="ghost" data-edit="${esc(c.id)}">編集</button></div>`:''}</details>`}).join('')}<div class="acts">${addB}<button type="button" class="ghost" data-goc>展開ルートタブで見る</button></div></div>`:`<div class="empty">このデッキの展開ルートはまだありません。${addB?'<br><br>'+addB:''}</div>`;
+  if(cur&&canWrite)$('#dCombos').insertAdjacentHTML('beforeend',linkPick(cur,rel));
   mountFlows($('#dCombos'));
 }
 function deckText(){return PARTS.map(([k,l])=>{const a=draft[k].filter(c=>c.n.trim());return a.length?`#${l}\n`+a.map(c=>`${c.c} ${c.n.trim()}`).join('\n'):''}).filter(Boolean).join('\n\n')}
@@ -1442,6 +1462,9 @@ function startObs(fs,code){
   fs.collection('live').doc(k).onSnapshot(s=>{if(!s.exists){v.innerHTML=msg('まだ記録がありません');return}const S=cleanSum(s.data()||{});v.innerHTML=obsHtml(S,lay,S.title)},
     ()=>{v.innerHTML=msg('読み込めません（URLを確かめてください）')});
 }
+$('#comboList').addEventListener('change',async e=>{const s=e.target.closest('select[data-cdeck]');if(!s||!s.value)return;s.disabled=true;if(await linkCombo(s.dataset.cdeck,s.value))note('');s.disabled=false});
+$('#dCombos').addEventListener('click',async e=>{const b=e.target.closest('button[data-linkc]');if(!b)return;const sel=$('#dLinkSel');if(!sel||!sel.value)return;
+  const c=combos.find(x=>x.id===sel.value);b.disabled=true;if(await linkCombo(sel.value,b.dataset.linkc))$('#dMsg').textContent=`「${c?c.title:'展開ルート'}」をこのデッキに紐付けました。`;b.disabled=false});
 initForm();wireDeck();wireNeuron();route();renderLists();render();
 
 // ---------- share a deck and its routes by code (shares/<code>, readable by anyone who has the code) ----------
