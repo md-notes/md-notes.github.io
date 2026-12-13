@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>デュエル展開・勝率ノート</title>
+<script>if(/[?&]obs=/.test(location.search))document.documentElement.classList.add("obs")</script>
 <style>
 /* Black, plain, functional: neutral greys, one green for wins / one red for losses, a left sidebar for the views,
    and the main area using the full width of the window. */
@@ -305,6 +306,65 @@ form.panel{max-width:none;padding:18px}
   .hero{grid-template-columns:1fr;justify-items:center}
 }
 @media(max-width:520px){nav a span{display:none}nav a{padding:8px}}
+/* record screen: quick input on the left, live numbers and the OBS link on the right */
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:14px;align-items:start}
+@media(max-width:1100px){.rgrid{grid-template-columns:1fr}}
+#matchForm{gap:16px}
+.qrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qlab{font-size:12px;font-weight:700;color:var(--mut);margin-bottom:6px;display:flex;gap:4px;align-items:center}
+kbd{font:600 10px/1 ui-monospace,Consolas,monospace;padding:2px 5px;border:1px solid #3a3a41;border-bottom-width:2px;border-radius:4px;color:var(--mut);background:#0e0e10}
+.seg.big{display:grid;grid-template-columns:1fr 1fr}
+.seg.big label{min-height:52px;font-size:17px;color:var(--ink)}
+.seg.big label.ch:has(input:checked){background:#f5c542;border-color:#f5c542;color:#0b0b0c}
+.seg.big label.ct:has(input:checked){background:#9aa3b5;border-color:#9aa3b5;color:#0b0b0c}
+.rbtns{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
+.rb{min-height:72px;font-size:24px;font-weight:800;display:flex;gap:10px;align-items:center;justify-content:center;border-radius:12px}
+.rb.win{background:var(--te);color:#06140e}.rb.win:hover:not(:disabled){background:#4fd9a3}
+.rb.lose{background:var(--ve);color:#1a0706}.rb.lose:hover:not(:disabled){background:#ff7a77}
+.rb.draw{font-size:15px;min-height:72px;padding:0 16px}
+.rb kbd{background:#0003;border-color:#0004;color:inherit;font-size:12px}
+.mdone{display:flex;gap:10px;align-items:center;min-height:30px}.mdone .hint{font-size:13px;color:var(--ink)}
+.mdone button{min-height:30px;font-size:12px}
+.seg.sm label{min-height:30px;font-size:12px;padding:0 10px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.rside{display:grid;gap:14px}
+.sumg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sc{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px 10px 8px;display:grid;gap:2px}
+.sc span{font-size:11px;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc b{font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.sc i{font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.hl b{color:var(--te)}
+@media(max-width:560px){.sumg{grid-template-columns:repeat(2,minmax(0,1fr))}.qrow{grid-template-columns:1fr}.rbtns{grid-template-columns:1fr 1fr}.rb.draw{grid-column:1/-1;min-height:44px}}
+.obsprev{background:repeating-conic-gradient(#1a1a1d 0 25%,#141416 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px;overflow:auto;display:grid;place-items:center}
+.urlrow{display:flex;gap:6px;margin-bottom:6px}.urlrow input{font:12px ui-monospace,Consolas,monospace}
+/* the overlay itself (also used for the preview above) */
+.ov{font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;color:#fff;background:rgba(10,10,12,.82);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;display:grid;gap:8px;text-shadow:0 1px 2px #000}
+.ov .ot{font-size:13px;font-weight:700;color:#c9c9cf;letter-spacing:.04em}
+.ov .ocs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ov .oc{display:grid;gap:0;padding:2px 10px;border-left:2px solid rgba(255,255,255,.14)}
+.ov .oc:first-child{border-left:0}
+.ov .oc span{font-size:12px;font-weight:700;color:#b5b5bd;white-space:nowrap}
+.ov .oc b{font-size:34px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov .oc i{font-style:normal;font-size:12px;color:#c9c9cf;white-space:nowrap}
+.ov .oc.hl b{color:#4fe0a6}
+.ov .orec{display:flex;gap:4px}
+.ov .orec u{text-decoration:none;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:800;background:#34c38f;color:#06140e;text-shadow:none}
+.ov .orec u.L{background:#f0605d;color:#1a0706}.ov .orec u.D{background:#6b6b73;color:#fff}
+.ov.bar{width:100%;max-width:1280px}
+.ov.card{width:280px}
+.ov.card .ocs{grid-template-columns:1fr}
+.ov.card .oc{border-left:0;border-top:1px solid rgba(255,255,255,.12);padding:6px 2px;grid-template-columns:1fr auto;align-items:baseline;column-gap:10px}
+.ov.card .oc:first-child{border-top:0}
+.ov.card .oc b{font-size:30px;grid-row:1/3;grid-column:2;align-self:center}
+.ov.card .orec{flex-wrap:wrap}
+.obsprev .ov.bar{min-width:800px;zoom:.58}
+.obsprev .ov.card{zoom:.85}
+html:not(.obs) #obsView{display:none}
+html.obs{color-scheme:normal}
+html.obs,html.obs body{background:transparent!important}
+.ov.card .orec{gap:3px}.ov.card .orec u{width:21px;height:21px}
+html.obs body{display:block;min-height:0;padding:6px}
+html.obs .side,html.obs main,html.obs .note{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -320,6 +380,7 @@ form.panel{max-width:none;padding:18px}
   <div class="acct" id="acct" aria-live="polite"></div>
 </aside>
 <script>if(/\/preview\//.test(location.pathname))document.getElementById('pvBadge').hidden=false</script>
+<div id="obsView"></div>
 <main>
   <div class="note" id="note"></div>
   <section class="box" id="shView" hidden aria-live="polite"></section>
@@ -451,20 +512,27 @@ form.panel{max-width:none;padding:18px}
   </section>
 
   <section id="v-record" hidden>
-    <form class="panel" id="matchForm">
-      <h2 style="margin:0">対戦結果を記録</h2>
+    <div class="rgrid">
+    <form class="panel" id="matchForm" autocomplete="off">
       <div class="two">
         <label>自分のデッキ<input name="deck" list="decks" required maxlength="60"></label>
-        <label>相手のデッキ<input name="opp" list="decks" required maxlength="60"></label>
+        <label>相手のデッキ（任意）<input name="opp" list="decks" maxlength="60" placeholder="空欄でもOK"></label>
       </div>
-      <div class="two">
-        <div><div class="hint" style="font-weight:700;margin-bottom:4px">先攻・後攻</div>
-          <div class="seg"><label><input type="radio" name="turn" value="先" checked>先攻</label><label><input type="radio" name="turn" value="後">後攻</label></div></div>
-        <div><div class="hint" style="font-weight:700;margin-bottom:4px">結果</div>
-          <div class="seg"><label><input type="radio" name="res" value="W" checked>勝ち</label><label><input type="radio" name="res" value="L">負け</label><label><input type="radio" name="res" value="D">引き分け</label></div></div>
+      <div class="qrow">
+        <div><div class="qlab">コイン <kbd>1</kbd><kbd>2</kbd></div>
+          <div class="seg big" id="coinSeg"><label class="ch"><input type="radio" name="coin" value="H">表</label><label class="ct"><input type="radio" name="coin" value="T">裏</label></div></div>
+        <div><div class="qlab">先攻・後攻 <kbd>3</kbd><kbd>4</kbd></div>
+          <div class="seg big"><label><input type="radio" name="turn" value="先" checked>先攻</label><label><input type="radio" name="turn" value="後">後攻</label></div></div>
       </div>
-      <div><div class="hint" style="font-weight:700;margin-bottom:4px">対戦モード</div>
-        <div class="seg"><label><input type="radio" name="mode" value="rank" checked>ランク戦</label><label><input type="radio" name="mode" value="rate">レート戦</label><label><input type="radio" name="mode" value="dc">DC</label><label><input type="radio" name="mode" value="free">その他（フリー・イベント）</label></div></div>
+      <div class="rbtns">
+        <button type="submit" name="res" value="W" class="rb win">勝ち <kbd>W</kbd></button>
+        <button type="submit" name="res" value="L" class="rb lose">負け <kbd>L</kbd></button>
+        <button type="submit" name="res" value="D" class="rb draw ghost">引き分け</button>
+      </div>
+      <div class="mdone"><p class="hint" id="mDone" aria-live="polite"></p><button type="button" class="ghost" id="mUndo" hidden>取り消す</button></div>
+      <p class="hint">コインを選ぶと先攻・後攻も自動で切り替わります（表→先攻・裏→後攻。違うときだけ押し直してください）。あとは「勝ち」か「負け」を押すだけで記録されます。キーボードの数字キーと W・L でも操作できます。</p>
+      <div><div class="qlab">対戦モード</div>
+        <div class="seg"><label><input type="radio" name="mode" value="rank" checked>ランク戦</label><label><input type="radio" name="mode" value="rate">レート戦</label><label><input type="radio" name="mode" value="dc">DC</label><label><input type="radio" name="mode" value="free">その他</label></div></div>
       <div class="two" id="rankIn">
         <label>ランク<select name="rank"></select></label>
         <label>段階<select name="tier"><option value="5">V</option><option value="4">IV</option><option value="3">III</option><option value="2">II</option><option value="1">I</option></select></label>
@@ -476,14 +544,31 @@ form.panel{max-width:none;padding:18px}
         <label>段階<select name="dcStage"><option value="1">1st Stage</option><option value="2">2nd Stage</option></select></label>
         <label>対戦後のDCポイント（任意）<input name="dcp" type="number" min="0" max="999999" step="1" inputmode="numeric" placeholder="例：12000"></label>
       </div>
-      <div class="two">
-        <label>使った展開ルート（任意）<select name="combo" id="mCombo"></select></label>
-        <label>日付<input name="date" type="date" required></label>
-      </div>
-      <label>メモ（止められたカードなど）<input name="memo" maxlength="300"></label>
-      <div class="acts"><button type="submit">記録する</button></div>
-      <p class="hint" id="mDone" aria-live="polite"></p>
+      <details class="panel2"><summary>詳しく（任意）：展開ルート・日付・メモ</summary>
+        <div class="two">
+          <label>使った展開ルート<select name="combo" id="mCombo"></select></label>
+          <label>日付<input name="date" type="date" required></label>
+        </div>
+        <label style="margin-top:10px">メモ（止められたカードなど）<input name="memo" maxlength="300"></label>
+      </details>
     </form>
+    <aside class="rside">
+      <div class="pc">
+        <div class="qhead"><h2 style="margin:0">集計</h2>
+          <div class="seg sm" id="rRange"><label><input type="radio" name="rr" value="today" checked>今日</label><label><input type="radio" name="rr" value="since">区切りから</label><label><input type="radio" name="rr" value="all">全期間</label></div></div>
+        <div id="rSum"></div>
+        <p class="hint" id="rSince"></p>
+      </div>
+      <div class="pc" id="obsBox">
+        <h2>OBS で配信に表示</h2>
+        <p class="hint">OBS の「ソース」→「＋」→「ブラウザ」で、下のURLを貼り付けると、この集計が配信画面に出ます。記録するたびに自動で更新されます（ログインは不要。表示されるのは数字だけで、対戦の中身は出ません）。</p>
+        <div class="seg sm" id="obsLay" style="margin:10px 0"><label><input type="radio" name="ol" value="bar" checked>横長（画面の上・下に）</label><label><input type="radio" name="ol" value="card">縦長（画面の横に）</label></div>
+        <div id="obsPrev" class="obsprev"></div>
+        <div id="obsUrlBox"></div>
+        <p class="hint" id="obsMsg" aria-live="polite"></p>
+      </div>
+    </aside>
+    </div>
   </section>
   <datalist id="decks"></datalist>
   <datalist id="allCards"></datalist>
@@ -567,14 +652,15 @@ function renderStats(){
   $('#wr').textContent=t.p==null?'–':t.p+'%';
   $('#ring').setAttribute('stroke-dasharray',`${(t.p||0)*3.1416} 400`);$('#ring').style.opacity=t.p?1:0;
   const fig=(v,l)=>`<div class="fig1"><b>${v}</b><span>${l}</span></div>`;
-  $('#figs').innerHTML=fig(t.n+'戦',`${t.W}勝 ${t.L}敗${t.D?' '+t.D+'分':''}`)+fig(f.p==null?'–':f.p+'%',`先攻の勝率（${f.n}戦）`)+fig(b.p==null?'–':b.p+'%',`後攻の勝率（${b.n}戦）`)+(rateSeries.length&&st.mode!=='dc'?fig(esc(rateSeries[rateSeries.length-1].rating),'最新のレート')+fig(esc(Math.max(...rateSeries.map(m=>+m.rating))),'最高レート'):'')
+  const cz=summ(a);
+  $('#figs').innerHTML=fig(t.n+'戦',`総対戦数（${t.W}勝 ${t.L}敗${t.D?' '+t.D+'分':''}）`)+fig(pctTxt(cz.cp),cz.cn?`コイン表の率（表${cz.ch}・裏${cz.cn-cz.ch}）`:'コイン表の率（記録なし）')+fig(f.p==null?'–':f.p+'%',`先攻の勝率（${f.n}戦）`)+fig(b.p==null?'–':b.p+'%',`後攻の勝率（${b.n}戦）`)+(rateSeries.length&&st.mode!=='dc'?fig(esc(rateSeries[rateSeries.length-1].rating),'最新のレート')+fig(esc(Math.max(...rateSeries.map(m=>+m.rating))),'最高レート'):'')
     +(dcSeries.length&&(st.mode==='dc'||!rateSeries.length)?fig(esc(dcSeries[dcSeries.length-1].dcp)+'pt','最新のDCポイント')+fig(esc(Math.max(...dcSeries.map(m=>+m.dcp)))+'pt','最高DCポイント'):'');
   const recent=[...a].sort(byDate).slice(0,20);
   $('#streak').innerHTML=recent.length?'<span class="hint" style="width:100%">直近の結果（左が新しい）</span>'+recent.map(m=>`<i class="${esc(m.res)}" title="${esc(m.opp)}">${m.res==='W'?'勝':m.res==='L'?'負':'分'}</i>`).join(''):'';
   $('#vsRows').innerHTML=barRows(group(a,'opp'));
   $('#deckRows').innerHTML=barRows(group(matches,'deck'));
   const cname=id=>{const c=combos.find(c=>c.id===id);return c?c.title:''};
-  $('#hist').innerHTML=recent.length?`<table class="stack"><thead><tr><th>日付</th><th>自分</th><th>相手</th><th>先後</th><th>モード</th><th>結果</th><th>ルート</th><th>メモ</th><th></th></tr></thead><tbody>${[...a].sort(byDate).slice(0,100).map(m=>`<tr><td style="white-space:nowrap">${esc(m.date)}</td><td>${esc(m.deck)}</td><td>${esc(m.opp)}</td><td>${esc(m.turn)}攻</td><td class="mtag">${esc(modeLabel(m))}</td><td class="res ${esc(m.res)}">${m.res==='W'?'勝ち':m.res==='L'?'負け':'引分'}</td><td>${esc(cname(m.combo))}</td><td>${esc(m.memo)}</td><td>${canWrite&&mine(m)?delBtn('m',m.id):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">まだ対戦記録がありません。</div>';
+  $('#hist').innerHTML=recent.length?`<table class="stack"><thead><tr><th>日付</th><th>自分</th><th>相手</th><th>先後・コイン</th><th>モード</th><th>結果</th><th>ルート</th><th>メモ</th><th></th></tr></thead><tbody>${[...a].sort(byDate).slice(0,100).map(m=>`<tr><td style="white-space:nowrap">${esc(m.date)}</td><td>${esc(m.deck)}</td><td>${esc(m.opp)}</td><td style="white-space:nowrap">${esc(m.turn)}攻${m.coin==="H"?"・表":m.coin==="T"?"・裏":""}</td><td class="mtag">${esc(modeLabel(m))}</td><td class="res ${esc(m.res)}">${m.res==='W'?'勝ち':m.res==='L'?'負け':'引分'}</td><td>${esc(cname(m.combo))}</td><td>${esc(m.memo)}</td><td>${canWrite&&mine(m)?delBtn('m',m.id):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">まだ対戦記録がありません。</div>';
 }
 function drawRate(){drawLine($('#rateSvg'),rateSeries,'rating');drawLine($('#dcSvg'),dcSeries,'dcp')}
 function drawLine(s,ser,key){
@@ -624,8 +710,10 @@ function renderRecord(){
   const opts=combos.filter(c=>!d||deckName(c)===d);
   sel.innerHTML='<option value="">使っていない／未登録</option>'+opts.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
   if(opts.some(c=>c.id===v))sel.value=v;
-  if(!f.date.value)f.date.value=today();
+  // the date follows the calendar unless it was changed by hand (a page left open overnight still records today's date)
+  if(!f.date.value||f.date.value===f.date.dataset.auto){f.date.value=today();f.date.dataset.auto=f.date.value}
   const md=f.mode.value;$('#rankIn').hidden=md!=='rank';$('#rateIn').hidden=md!=='rate';$('#dcIn').hidden=md!=='dc';f.rating.required=md==='rate';
+  renderRecSide();
 }
 function initForm(){
   const f=$('#matchForm');
@@ -1251,22 +1339,109 @@ $('#comboForm').addEventListener('submit',async ev=>{
   btn.disabled=false;
 });
 $('#matchForm').addEventListener('submit',async ev=>{
-  ev.preventDefault();if(!db)return;const f=ev.target,btn=f.querySelector('[type=submit]');
-  const md=MODES[f.mode.value]?f.mode.value:'free';
-  const data={deck:f.deck.value.trim(),opp:f.opp.value.trim(),turn:f.turn.value,res:f.res.value,mode:md,combo:f.combo.value,date:f.date.value||today(),memo:f.memo.value.trim(),by:me,at:Date.now()};
+  ev.preventDefault();if(!db)return;renderRecord();const f=ev.target,res=ev.submitter&&['W','L','D'].includes(ev.submitter.value)?ev.submitter.value:'W';
+  const md=MODES[f.mode.value]?f.mode.value:'free',coin=['H','T'].includes(f.coin.value)?f.coin.value:'';
+  const data={deck:f.deck.value.trim(),opp:f.opp.value.trim(),turn:f.turn.value,res,coin,mode:md,combo:f.combo.value,date:f.date.value||today(),memo:f.memo.value.trim(),by:me,at:Date.now()};
   if(md==='rank'){data.rank=f.rank.value;data.tier=parseInt(f.tier.value,10)||5}
   if(md==='rate'){data.rating=Math.round(parseFloat(f.rating.value)*100)/100;if(!isFinite(data.rating)){f.rating.focus();return}prefs.rating=data.rating}
   if(md==='dc'){data.dcStage=f.dcStage.value==='2'?2:1;const p=f.dcp.value.trim();if(p!==''){data.dcp=Math.round(+p);if(!isFinite(data.dcp)||data.dcp<0){f.dcp.focus();return}prefs.dcp=data.dcp}}
   prefs.deck=data.deck;savePrefs();
-  btn.disabled=true;
-  data.kind='match';try{await myCol.add(data);f.opp.value='';f.memo.value='';$('#mDone').textContent=`記録しました：${data.deck} vs ${data.opp}（${modeLabel(data)}・${data.res==='W'?'勝ち':data.res==='L'?'負け':'引き分け'}）`;note('')}catch(e){fail(e)}
-  btn.disabled=false;
+  const bs=[...f.querySelectorAll('.rb')];bs.forEach(b=>b.disabled=true);
+  data.kind='match';try{const ref=await myCol.add(data);lastMatch=ref&&ref.id;f.opp.value='';f.memo.value='';for(const r of f.querySelectorAll('input[name=coin]'))r.checked=false;
+    $('#mDone').textContent=`記録しました：${data.deck}${data.opp?' vs '+data.opp:''}（${data.coin?(data.coin==='H'?'コイン表・':'コイン裏・'):''}${data.turn}攻・${modeLabel(data)}・${res==='W'?'勝ち':res==='L'?'負け':'引き分け'}）`;$('#mUndo').hidden=!lastMatch;note('')}catch(e){fail(e)}
+  bs.forEach(b=>b.disabled=false);
+});
+let lastMatch=null;
+$('#mUndo').addEventListener('click',async()=>{if(!lastMatch||!myCol)return;try{await myCol.doc(lastMatch).delete();lastMatch=null;$('#mUndo').hidden=true;$('#mDone').textContent='直前の記録を取り消しました。'}catch(e){fail(e)}});
+// fewer taps: a coin result sets the usual turn (表→先攻, 裏→後攻); Enter in a text box never records a win by accident
+$('#matchForm').addEventListener('change',e=>{if(e.target.name==='coin'){e.currentTarget.turn.value=e.target.value==='H'?'先':'後'}});
+$('#matchForm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='radio')e.preventDefault()});
+// keyboard: 1 表 / 2 裏 / 3 先攻 / 4 後攻 / W 勝ち / L 負け (on the record screen, outside text boxes)
+document.addEventListener('keydown',e=>{
+  if(st.tab!=='record'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  const t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='INPUT'&&t.type!=='radio')||t.isContentEditable))return;
+  const f=$('#matchForm'),k=e.key.toLowerCase(),pick=(n,v)=>{const r=f.querySelector(`input[name=${n}][value="${v}"]`);r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))};
+  if(k==='1')pick('coin','H');else if(k==='2')pick('coin','T');else if(k==='3')pick('turn','先');else if(k==='4')pick('turn','後');
+  else if(k==='w')f.requestSubmit(f.querySelector('.rb.win'));else if(k==='l')f.requestSubmit(f.querySelector('.rb.lose'));else return;
+  e.preventDefault();
 });
 $('#matchForm').deck.addEventListener('input',renderRecord);
 $('#fDeck').addEventListener('change',e=>{st.deck=e.target.value;try{localStorage.setItem('dn-deck',st.deck)}catch(_){}renderStats();fillNames()});
 $('#cDeck').addEventListener('change',e=>{st.cdeck=e.target.value;renderCombos();fillNames()});
 $('#cQ').addEventListener('input',e=>{st.q=e.target.value;renderCombos();fillNames()});
 window.addEventListener('hashchange',route);
+// ---------- one set of numbers for the stats page, the record page and the OBS overlay ----------
+const summ=a=>{const t=tally(a),f=tally(a.filter(m=>m.turn==='先')),s=tally(a.filter(m=>m.turn==='後'));
+  const c=a.filter(m=>m.coin==='H'||m.coin==='T'),ch=c.filter(m=>m.coin==='H').length;
+  return{n:t.n,W:t.W,L:t.L,D:t.D,p:t.p,fn:f.n,fW:f.W,fL:f.L,fp:f.p,sn:s.n,sW:s.W,sL:s.L,sp:s.p,cn:c.length,ch,cp:c.length?Math.round(ch*100/c.length):null,
+    recent:[...a].sort(byDate).slice(0,10).map(m=>m.res)}};
+const pctTxt=p=>p==null?'–':p+'%';
+const RANGES={today:'今日',since:'区切りから',all:'全期間'};
+const inRange=(m,c)=>c.range==='today'?m.date===today():c.range==='since'?(m.at||0)>=(c.since||0):true;
+function sumCells(S){
+  const c=(l,v,sub,cls='')=>`<div class="sc ${cls}"><span>${l}</span><b>${v}</b><i>${sub}</i></div>`;
+  return `<div class="sumg">${c('総対戦数',S.n,`${S.W}勝 ${S.L}敗${S.D?' '+S.D+'分':''}`)}${c('勝率',pctTxt(S.p),S.n?'引き分けを除く':'&nbsp;','hl')}${c('コイン 表の率',pctTxt(S.cp),S.cn?`表 ${S.ch}・裏 ${S.cn-S.ch}`:'記録なし')}${c('先攻の勝率',pctTxt(S.fp),`${S.fW}勝 ${S.fL}敗`)}${c('後攻の勝率',pctTxt(S.sp),`${S.sW}勝 ${S.sL}敗`)}</div>`;
+}
+// the overlay only ever receives these numbers, so the stored copy is cleaned before it is drawn
+const cleanSum=d=>{const n=v=>Number.isFinite(+v)?Math.max(0,Math.round(+v)):0,p=v=>v==null||v===''||!Number.isFinite(+v)?null:Math.max(0,Math.min(100,Math.round(+v)));
+  return{n:n(d.n),W:n(d.W),L:n(d.L),D:n(d.D),p:p(d.p),fW:n(d.fW),fL:n(d.fL),fp:p(d.fp),sW:n(d.sW),sL:n(d.sL),sp:p(d.sp),cn:n(d.cn),ch:n(d.ch),cp:p(d.cp),
+    recent:(Array.isArray(d.recent)?d.recent:[]).slice(0,10).map(r=>['W','L','D'].includes(r)?r:'D'),title:String(d.title||'').slice(0,40)}};
+function obsHtml(S,lay,title){
+  const c=(l,v,sub,cls='')=>`<div class="oc ${cls}"><span>${l}</span><b>${v}</b>${sub?`<i>${sub}</i>`:''}</div>`;
+  const rec=(S.recent||[]).map(r=>`<u class="${r}">${r==='W'?'勝':r==='L'?'負':'分'}</u>`).join('');
+  return `<div class="ov ${lay==='card'?'card':'bar'}">${title?`<div class="ot">${esc(title)}</div>`:''}<div class="ocs">${c('総対戦数',S.n,`${S.W}勝${S.L}敗${S.D?S.D+'分':''}`)}${c('勝率',pctTxt(S.p),'','hl')}${c('コイン表',pctTxt(S.cp),S.cn?`表${S.ch}・裏${S.cn-S.ch}`:'')}${c('先攻勝率',pctTxt(S.fp),`${S.fW}勝${S.fL}敗`)}${c('後攻勝率',pctTxt(S.sp),`${S.sW}勝${S.sL}敗`)}</div>${rec?`<div class="orec">${rec}</div>`:''}</div>`;
+}
+// settings live in users/<uid>/items/obs so every device shares one overlay URL; the numbers go to live/<code>, readable by whoever has the URL
+let obsCfg=null,obsLast='',obsTimer=null;
+const cfgNow=()=>obsCfg||{range:RANGES[prefs.rr]?prefs.rr:'today',since:+prefs.since||0,code:''};
+const obsMsg=t=>{const e=$('#obsMsg');if(e)e.textContent=t||''};
+async function cfgSave(patch){
+  const c={...cfgNow(),...patch};obsCfg=c;prefs.rr=c.range;prefs.since=c.since;savePrefs();obsLast='';renderRecSide();
+  if(!myCol||!me)return;
+  try{await myCol.doc('obs').set({kind:'cfg',code:c.code||'',range:c.range,since:c.since||0,by:me,at:Date.now()})}
+  catch(e){obsMsg(e&&e.code==='permission-denied'?'配信用の設定がまだ有効になっていません（サイト側の設定待ち）。':'設定を保存できませんでした。')}
+}
+function obsPublish(){
+  clearTimeout(obsTimer);
+  obsTimer=setTimeout(async()=>{
+    const c=obsCfg;if(!c||!c.code||!fsRef||!me)return;
+    const d={by:me,v:1,title:RANGES[c.range]+'の戦績',...summ(matches.filter(m=>inRange(m,c)))};
+    const k=JSON.stringify(d);if(k===obsLast)return;obsLast=k;
+    try{await fsRef.collection('live').doc(c.code).set({...d,at:Date.now()});obsMsg('')}
+    catch(e){obsLast='';obsMsg(e&&e.code==='permission-denied'?'配信用の表示がまだ有効になっていません（サイト側の設定待ち）。':'配信用の表示を更新できませんでした。')}
+  },600);
+}
+setInterval(()=>{if(cfgNow().range==='today')renderRecord()},5*60*1000);
+const obsUrl=(code,lay)=>location.origin+location.pathname+'?obs='+code+(lay==='card'?'&l=card':'');
+function renderRecSide(){
+  const c=cfgNow(),lay=prefs.ol==='card'?'card':'bar';
+  for(const r of document.querySelectorAll('#rRange input'))r.checked=r.value===c.range;
+  for(const r of document.querySelectorAll('#obsLay input'))r.checked=r.value===lay;
+  const S=summ(matches.filter(m=>inRange(m,c)));
+  $('#rSum').innerHTML=sumCells(S);
+  $('#rSince').innerHTML=c.range==='since'?`${c.since?new Date(c.since).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' から数えています。':''}<button type="button" class="ghost" data-since style="min-height:30px;font-size:12px;margin-left:6px">今から数え直す</button>`:'';
+  $('#obsPrev').innerHTML=obsHtml(S,lay,RANGES[c.range]+'の戦績');
+  $('#obsUrlBox').innerHTML=!me?'<p class="hint">ログインすると配信用のURLを作れます。</p>':c.code
+    ?`<div class="urlrow"><input readonly value="${esc(obsUrl(c.code,lay))}" aria-label="OBS用のURL" onfocus="this.select()"><button type="button" data-shcopy="${esc(obsUrl(c.code,lay))}">URLをコピー</button></div>
+      <p class="hint">OBS のブラウザソースの大きさ：${lay==='card'?'幅 300・高さ 470':'幅 1280・高さ 150'}。背景は透明です。<button type="button" class="ghost" data-obsnew style="min-height:28px;font-size:12px;margin-left:6px">URLを作り直す</button></p>`
+    :`<button type="button" data-obsnew>配信用のURLを作る</button>`;
+  obsPublish();
+}
+$('#rRange').addEventListener('change',e=>{const r=e.target.value;cfgSave({range:r,since:r==='since'&&!cfgNow().since?Date.now():cfgNow().since})});
+$('#obsLay').addEventListener('change',e=>{prefs.ol=e.target.value;savePrefs();renderRecSide()});
+$('#v-record').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-since'))cfgSave({since:Date.now()});
+  else if(b.hasAttribute('data-obsnew')){if(cfgNow().code&&!confirm('URLを作り直すと、今OBSに入れているURLは使えなくなります。作り直しますか？'))return;cfgSave({code:[...crypto.getRandomValues(new Uint8Array(12))].map(x=>SH_AB[x%32]).join('')})}
+});
+// overlay mode: ?obs=<code> shows only the numbers, on a transparent background, for an OBS browser source
+function startObs(fs,code){
+  const lay=new URLSearchParams(location.search).get('l')==='card'?'card':'bar',v=$('#obsView'),k=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);
+  const msg=t=>`<div class="ov ${lay}"><div class="ot">${t}</div></div>`;
+  v.innerHTML=msg('読み込み中…');
+  fs.collection('live').doc(k).onSnapshot(s=>{if(!s.exists){v.innerHTML=msg('まだ記録がありません');return}const S=cleanSum(s.data()||{});v.innerHTML=obsHtml(S,lay,S.title)},
+    ()=>{v.innerHTML=msg('読み込めません（URLを確かめてください）')});
+}
 initForm();wireDeck();wireNeuron();route();renderLists();render();
 
 // ---------- share a deck and its routes by code (shares/<code>, readable by anyone who has the code) ----------
@@ -1411,12 +1586,15 @@ $('#shIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault()
 $('#dSel').addEventListener('change',()=>{$('#shOut').hidden=true});
 $('#dNew').addEventListener('click',()=>{$('#shOut').hidden=true});
 
+
 (async()=>{
   const cfg=window.FIREBASE_CONFIG;
   const acct=$('#acct');
   if(!window.firebase||!cfg||!cfg.apiKey){canWrite=false;note('このサイトはまだ設定が済んでいません（firebase-config.js）。');render();return}
   firebase.initializeApp(cfg);
-  const auth=firebase.auth(),fs=firebase.firestore();fsRef=fs;
+  const fs=firebase.firestore();fsRef=fs;
+  {const oc=new URLSearchParams(location.search).get("obs");if(oc){startObs(fs,oc);return}}
+  const auth=firebase.auth();
   {const sc0=new URLSearchParams(location.search).get('s');if(sc0)openShare(sc0)}
   let unsub=null,timer=null;
   const paintAcct=u=>{acct.innerHTML=u?`<span title="${esc(u.email||'')}">${esc(u.displayName||u.email||'ログイン中')}</span><button type="button" class="ghost" id="signOut">ログアウト</button>`:`<button type="button" id="signIn">Googleでログイン</button>`};
@@ -1432,16 +1610,16 @@ $('#dNew').addEventListener('click',()=>{$('#shOut').hidden=true});
   auth.getRedirectResult().catch(()=>{});
   auth.onAuthStateChanged(u=>{
     if(unsub){unsub();unsub=null}clearTimeout(timer);
-    paintAcct(u);combos=[];matches=[];decks=[];st.del=null;st.edit=null;$('#comboForm').hidden=true;$('#shOut').hidden=true;$('#cShOut').hidden=true;if(shData)shData.listed=false;
+    paintAcct(u);combos=[];matches=[];decks=[];st.del=null;st.edit=null;$('#comboForm').hidden=true;$('#shOut').hidden=true;$('#cShOut').hidden=true;if(shData)shData.listed=false;obsCfg=null;obsLast="";
     if(!u){db=null;myCol=null;me=null;canWrite=false;st.dk='';loadDraft();
-      note('右上の「Googleでログイン」からログインすると、記録を保存できます。記録は自分だけが見られます。');render();return}
+      note('左下の「Googleでログイン」からログインすると、記録を保存できます。記録は自分だけが見られます。');render();return}
     me=u.uid;db=fs;isAdmin=true;canWrite=true;if(shData)renderShare();
     // every person's records live under their own uid: the security rules let only that person read or write them
     myCol=fs.collection('users').doc(me).collection('items');
     note('読み込み中…');
     timer=setTimeout(()=>note('データにまだ接続できません。通信環境を確認してください。'),10000);
     unsub=myCol.onSnapshot(s=>{const all=s.docs.map(d=>({...d.data(),id:d.id}));
-      combos=all.filter(x=>x.kind==='combo');matches=all.filter(x=>x.kind==='match');decks=all.filter(x=>x.kind==='deck');
+      combos=all.filter(x=>x.kind==='combo');matches=all.filter(x=>x.kind==='match');decks=all.filter(x=>x.kind==='deck');{const oc=all.find(x=>x.kind==="cfg"&&x.id==="obs");obsCfg=oc?{range:RANGES[oc.range]?oc.range:"today",since:+oc.since||0,code:String(oc.code||"")}:obsCfg}
       loaded.c=loaded.m=loaded.d=true;
       if(shData&&shData.type==='combo'&&!shData.listed){shData.listed=true;renderShare()}
       if(!dirty&&st.dk!=='new'){if(!decks.some(d=>d.id===st.dk))st.dk=decks.some(d=>d.id===prefs.dk)?prefs.dk:(decks[0]?decks[0].id:'');loadDraft()}

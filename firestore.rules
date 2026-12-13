@@ -5,7 +5,14 @@ service cloud.firestore {
     match /users/{uid}/items/{itemId} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.kind in ['combo', 'match', 'deck'];
+        && request.resource.data.kind in ['combo', 'match', 'deck', 'cfg'];
+    }
+    // 配信（OBS）用の集計：URLを知っている人だけが1件ずつ読める（一覧は取れない）。中身は勝率などの数字だけ。書けるのは作った本人だけ。
+    match /live/{code} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.by == request.auth.uid && code.size() == 12;
+      allow update: if request.auth != null && resource.data.by == request.auth.uid && request.resource.data.by == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.by == request.auth.uid;
     }
     // 共有コード：コードを知っている人だけが1件ずつ読める（一覧は取れない）。作れるのはログインした本人、消せるのは作った本人だけ。
     match /shares/{code} {
