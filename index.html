@@ -389,6 +389,14 @@ html.obs .side,html.obs main,html.obs .note{display:none!important}
 #tour .tacts button{min-height:34px;font-size:13px}
 @media(prefers-reduced-motion:reduce){#tour .thi,#tour .tcard{transition:none}}
 @media(max-width:800px){.tourbtn{margin:0;padding:0 8px;flex:none}.tourbtn span{display:none}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.three{grid-template-columns:1fr}}
+.sumg.dcg{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px}
+@media(max-width:560px){.sumg.dcg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sc b.up,.dchips .up{color:var(--te)}.sc b.dn,.dchips .dn{color:var(--ve)}
+.dchips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.dchips span{font:700 12px/1 ui-monospace,Consolas,monospace;padding:5px 7px;border-radius:6px;background:var(--field);border:1px solid var(--line)}
+#dcDelta h2{margin-top:18px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -434,6 +442,7 @@ html.obs .side,html.obs main,html.obs .note{display:none!important}
     <div id="dcBox" class="pc"><h2>DC（デュエリストカップ）</h2>
       <div class="fig" id="dcFig" style="min-height:220px"><svg id="dcSvg" role="img" aria-label="DCポイントの推移"></svg></div>
       <div class="empty" id="dcEmpty" hidden>DCポイントの記録がまだありません。記録するときに「DC」を選んでポイントを入れると、推移のグラフが出ます。</div>
+      <div id="dcDelta"></div>
       <h2>DCの段階別の勝率</h2><div class="rows" id="dcRows"></div></div>
     <div class="pc"><h2>相手デッキ別の勝率</h2><div class="rows" id="vsRows"></div></div>
     <div class="pc"><h2>使用デッキ別の勝率</h2><div class="rows" id="deckRows"></div></div>
@@ -565,9 +574,13 @@ html.obs .side,html.obs main,html.obs .note{display:none!important}
       <div class="two" id="rateIn" hidden>
         <label>対戦後のレート<input name="rating" type="number" min="0" max="9999" step="0.01" inputmode="decimal" placeholder="例：1520"></label>
       </div>
-      <div class="two" id="dcIn" hidden>
-        <label>段階<select name="dcStage"><option value="1">1st Stage</option><option value="2">2nd Stage</option></select></label>
-        <label>対戦後のDCポイント（任意）<input name="dcp" type="number" min="0" max="999999" step="1" inputmode="numeric" placeholder="例：12000"></label>
+      <div id="dcIn" hidden>
+        <div class="three">
+          <label>段階<select name="dcStage"><option value="1">1st Stage</option><option value="2">2nd Stage</option></select></label>
+          <label>この試合のポイント増減<input name="dcd" type="text" inputmode="numeric" maxlength="8" placeholder="例：+1200 ／ -600" autocomplete="off"></label>
+          <label>対戦後のDCポイント（任意）<input name="dcp" type="number" min="0" max="999999" step="1" inputmode="numeric" placeholder="例：12000"></label>
+        </div>
+        <p class="hint" style="margin-top:6px">どちらか片方だけでOK。増減だけ入れると対戦後のポイントを、対戦後のポイントだけ入れると増減を、前の試合から自動で計算します。</p>
       </div>
       <details class="panel2"><summary>詳しく（任意）：展開ルート・日付・メモ</summary>
         <div class="two">
@@ -623,7 +636,7 @@ const MODES={rank:'ランク戦',rate:'レート戦',dc:'DC',free:'その他'};
 const modeOf=m=>MODES[m.mode]?m.mode:'free';
 const hasNum=v=>v!=null&&v!==''&&isFinite(+v);
 const modeLabel=m=>{const k=modeOf(m);if(k==='rank')return `${m.rank||''}${ROMAN[m.tier]?' '+ROMAN[m.tier]:''}`;if(k==='rate')return hasNum(m.rating)?`レート ${m.rating}`:'レート戦';
-  if(k==='dc')return `DC${m.dcStage===2?' 2nd':m.dcStage===1?' 1st':''}${hasNum(m.dcp)?' '+m.dcp+'pt':''}`;return 'その他'};
+  if(k==='dc')return `DC${m.dcStage===2?' 2nd':m.dcStage===1?' 1st':''}${hasNum(m.dcp)?' '+m.dcp+'pt':''}${hasNum(m.dcd)?' ('+(+m.dcd>0?'+':'')+m.dcd+')':''}`;return 'その他'};
 let dcSeries=[];
 const byTime=(x,y)=>String(x.date).localeCompare(String(y.date))||(x.at||0)-(y.at||0);
 let rateSeries=[];
@@ -670,7 +683,11 @@ function renderStats(){
   // DC (Duelist Cup): shown when filtered to DC, or on 「すべて」 once there is a DC record
   const dcm=a.filter(m=>modeOf(m)==='dc');
   $('#dcBox').hidden=st.mode?st.mode!=='dc':!dcm.length;
-  dcSeries=dcm.filter(m=>hasNum(m.dcp)).sort(byTime).slice(-200);
+  dcSeries=dcm.filter(m=>hasNum(m.dcp)).sort(byTime).slice(-200);dcKey='dcp';
+  // only point changes recorded (no totals): draw the running total of the changes instead
+  const dd=dcm.filter(m=>hasNum(m.dcd)).sort(byTime);
+  if(!dcSeries.length&&dd.length){let run=0;dcSeries=dd.map(m=>({...m,cum:run+=+m.dcd})).slice(-200);dcKey='cum'}
+  $('#dcDelta').innerHTML=dcDeltaHtml(dd);
   $('#dcFig').hidden=!dcSeries.length;$('#dcEmpty').hidden=!!dcSeries.length;drawRate();
   const sg={};for(const m of dcm){const k=m.dcStage===2?'2nd Stage':m.dcStage===1?'1st Stage':'段階なし';(sg[k]=sg[k]||[]).push(m)}
   $('#dcRows').innerHTML=dcm.length?barRows(Object.entries(sg).sort((x,y)=>y[0].localeCompare(x[0])).map(([k,v])=>[k,tally(v)])):'<div class="empty">DCの記録がまだありません。</div>';
@@ -679,7 +696,7 @@ function renderStats(){
   const fig=(v,l)=>`<div class="fig1"><b>${v}</b><span>${l}</span></div>`;
   const cz=summ(a);
   $('#figs').innerHTML=fig(t.n+'戦',`総対戦数（${t.W}勝 ${t.L}敗${t.D?' '+t.D+'分':''}）`)+fig(pctTxt(cz.cp),cz.cn?`コイン表の率（表${cz.ch}・裏${cz.cn-cz.ch}）`:'コイン表の率（記録なし）')+fig(f.p==null?'–':f.p+'%',`先攻の勝率（${f.n}戦）`)+fig(b.p==null?'–':b.p+'%',`後攻の勝率（${b.n}戦）`)+(rateSeries.length&&st.mode!=='dc'?fig(esc(rateSeries[rateSeries.length-1].rating),'最新のレート')+fig(esc(Math.max(...rateSeries.map(m=>+m.rating))),'最高レート'):'')
-    +(dcSeries.length&&(st.mode==='dc'||!rateSeries.length)?fig(esc(dcSeries[dcSeries.length-1].dcp)+'pt','最新のDCポイント')+fig(esc(Math.max(...dcSeries.map(m=>+m.dcp)))+'pt','最高DCポイント'):'');
+    +(dcKey==='dcp'&&dcSeries.length&&(st.mode==='dc'||!rateSeries.length)?fig(esc(dcSeries[dcSeries.length-1].dcp)+'pt','最新のDCポイント')+fig(esc(Math.max(...dcSeries.map(m=>+m.dcp)))+'pt','最高DCポイント'):'');
   const recent=[...a].sort(byDate).slice(0,20);
   $('#streak').innerHTML=recent.length?'<span class="hint" style="width:100%">直近の結果（左が新しい）</span>'+recent.map(m=>`<i class="${esc(m.res)}" title="${esc(m.opp)}">${m.res==='W'?'勝':m.res==='L'?'負':'分'}</i>`).join(''):'';
   $('#vsRows').innerHTML=barRows(group(a,'opp'));
@@ -687,7 +704,15 @@ function renderStats(){
   const cname=id=>{const c=combos.find(c=>c.id===id);return c?c.title:''};
   $('#hist').innerHTML=recent.length?`<table class="stack"><thead><tr><th>日付</th><th>自分</th><th>相手</th><th>先後・コイン</th><th>モード</th><th>結果</th><th>ルート</th><th>メモ</th><th></th></tr></thead><tbody>${[...a].sort(byDate).slice(0,100).map(m=>`<tr><td style="white-space:nowrap">${esc(m.date)}</td><td>${esc(m.deck)}</td><td>${esc(m.opp)}</td><td style="white-space:nowrap">${esc(m.turn)}攻${m.coin==="H"?"・表":m.coin==="T"?"・裏":""}</td><td class="mtag">${esc(modeLabel(m))}</td><td class="res ${esc(m.res)}">${m.res==='W'?'勝ち':m.res==='L'?'負け':'引分'}</td><td>${esc(cname(m.combo))}</td><td>${esc(m.memo)}</td><td>${canWrite&&mine(m)?delBtn('m',m.id):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">まだ対戦記録がありません。</div>';
 }
-function drawRate(){drawLine($('#rateSvg'),rateSeries,'rating');drawLine($('#dcSvg'),dcSeries,'dcp')}
+function drawRate(){drawLine($('#rateSvg'),rateSeries,'rating');drawLine($('#dcSvg'),dcSeries,dcKey)}
+let dcKey='dcp';
+function dcDeltaHtml(dd){
+  if(!dd.length)return '<p class="hint" style="margin:10px 0 0">記録するときに「この試合のポイント増減」を入れると、ここに増減の合計と平均が出ます。</p>';
+  const sg=v=>(v>0?'+':'')+v,avg=a=>a.length?Math.round(a.reduce((s,m)=>s+(+m.dcd),0)/a.length):null,tot=dd.reduce((s,m)=>s+(+m.dcd),0);
+  const w=avg(dd.filter(m=>m.res==='W')),l=avg(dd.filter(m=>m.res==='L')),cell=(lab,v,sub)=>`<div class="sc"><span>${lab}</span><b class="${v>0?'up':v<0?'dn':''}">${v==null?'–':sg(v)}</b><i>${sub}</i></div>`;
+  return `<h2>ポイントの増減</h2><div class="sumg dcg">${cell('合計',tot,dd.length+'試合')}${cell('1試合の平均',avg(dd),'')}${cell('勝ったときの平均',w,'')}${cell('負けたときの平均',l,'')}</div>
+    <div class="dchips">${[...dd].reverse().slice(0,30).map(m=>`<span class="${+m.dcd>0?'up':+m.dcd<0?'dn':''}" title="${esc(m.date)}${m.opp?' vs '+esc(m.opp):''}">${sg(+m.dcd)}</span>`).join('')}</div><p class="hint">左が新しい試合です。</p>`;
+}
 function drawLine(s,ser,key){
   const W=s.clientWidth,H=s.clientHeight,n=ser.length,rateSeries=ser;
   if(!n||!W||!H){s.innerHTML='';return}
@@ -749,7 +774,7 @@ function initForm(){
   if(prefs.tier)f.tier.value=String(prefs.tier);
   if(prefs.rating!=null)f.rating.value=prefs.rating;
   if(prefs.dcStage)f.dcStage.value=String(prefs.dcStage);
-  if(prefs.dcp!=null)f.dcp.value=prefs.dcp;
+  if(prefs.dcp!=null)f.dcp.value=prefs.dcp;f.dcp.dataset.pre=f.dcp.value;
   f.addEventListener('change',e=>{if(['mode','rank','tier','dcStage'].includes(e.target.name)){prefs[e.target.name]=e.target.value;savePrefs();renderRecord()}});
   for(const r of document.querySelectorAll('#fMode input'))r.addEventListener('change',e=>{st.mode=e.target.value;renderStats();fillNames()});
   const ro=new ResizeObserver(drawRate);ro.observe($('#rateFig'));ro.observe($('#dcFig'));
@@ -1385,10 +1410,20 @@ $('#matchForm').addEventListener('submit',async ev=>{
   const data={deck:f.deck.value.trim(),opp:f.opp.value.trim(),turn:f.turn.value,res,coin,mode:md,combo:f.combo.value,date:f.date.value||today(),memo:f.memo.value.trim(),by:me,at:Date.now()};
   if(md==='rank'){data.rank=f.rank.value;data.tier=parseInt(f.tier.value,10)||5}
   if(md==='rate'){data.rating=Math.round(parseFloat(f.rating.value)*100)/100;if(!isFinite(data.rating)){f.rating.focus();return}prefs.rating=data.rating}
-  if(md==='dc'){data.dcStage=f.dcStage.value==='2'?2:1;const p=f.dcp.value.trim();if(p!==''){data.dcp=Math.round(+p);if(!isFinite(data.dcp)||data.dcp<0){f.dcp.focus();return}prefs.dcp=data.dcp}}
+  if(md==='dc'){
+    // DC points: the change for this match and/or the total after it; whichever is missing is worked out from the last DC match
+    data.dcStage=f.dcStage.value==='2'?2:1;
+    const dl=f.dcd.value.trim().replace(/[＋]/g,'+').replace(/[−－ー]/g,'-').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,\s]/g,'');
+    const p=f.dcp.value.trim(),edited=p!==''&&p!==(f.dcp.dataset.pre||'');
+    const prev=matches.filter(m=>modeOf(m)==='dc'&&hasNum(m.dcp)).sort(byTime).pop(),base=prev?+prev.dcp:hasNum(f.dcp.dataset.pre)?+f.dcp.dataset.pre:null;
+    if(dl!==''){const v=Math.round(+dl);if(!/^[+-]?\d+$/.test(dl)||!isFinite(v)){f.dcd.focus();return}data.dcd=v}
+    if(edited){data.dcp=Math.round(+p);if(!isFinite(data.dcp)||data.dcp<0){f.dcp.focus();return}if(data.dcd==null&&base!=null)data.dcd=data.dcp-base}
+    else if(data.dcd!=null&&base!=null)data.dcp=Math.max(0,base+data.dcd);
+    if(data.dcp!=null)prefs.dcp=data.dcp;
+  }
   prefs.deck=data.deck;savePrefs();
   const bs=[...f.querySelectorAll('.rb')];bs.forEach(b=>b.disabled=true);
-  data.kind='match';try{const ref=await myCol.add(data);lastMatch=ref&&ref.id;f.opp.value='';f.memo.value='';for(const r of f.querySelectorAll('input[name=coin]'))r.checked=false;
+  data.kind='match';try{const ref=await myCol.add(data);lastMatch=ref&&ref.id;f.opp.value='';f.memo.value='';f.dcd.value='';if(data.dcp!=null){f.dcp.value=data.dcp;f.dcp.dataset.pre=String(data.dcp)}for(const r of f.querySelectorAll('input[name=coin]'))r.checked=false;
     $('#mDone').textContent=`記録しました：${data.deck}${data.opp?' vs '+data.opp:''}（${data.coin?(data.coin==='H'?'コイン表・':'コイン裏・'):''}${data.turn}攻・${modeLabel(data)}・${res==='W'?'勝ち':res==='L'?'負け':'引き分け'}）`;$('#mUndo').hidden=!lastMatch;note('')}catch(e){fail(e)}
   bs.forEach(b=>b.disabled=false);
 });
